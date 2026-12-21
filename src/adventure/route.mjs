@@ -3,7 +3,7 @@ export const enemies=[null,'hound','guard','seer',null,'boss',null,null]
 export const names={hound:'灰烬猎犬',guard:'守墓重卫',seer:'凝视者',boss:'断誓骑士'}
 export function progress(){
   return {key:false,wing:false,bridge:false,shortcut:false,cleared:[],lamps:[],
-    visited:[],pins:[],bells:0,archive:false}
+    visited:[],pins:[],bells:0,archive:false,madness:0,cursed:false}
 }
 const ledges=[
   [[365,595,196]],

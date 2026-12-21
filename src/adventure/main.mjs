@@ -6,16 +6,23 @@ import {enter,stepRoom} from './game.mjs'
 import {progress,rooms,togglePin} from './route.mjs'
 import {drawAtlas} from './atlas.mjs'
 import {soundBank} from './soundbank.mjs'
+import {readSave,writeSave,clearSave} from './save.mjs'
+import {openWardrobe,editWardrobe,commitWardrobe,drawWardrobe} from './wardrobe.mjs'
 import {bindInput} from '../platform/input.js'
 import {clock} from '../platform/clock.mjs'
 
 const $=s=>document.querySelector(s)
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),menu=$('#menu'),button=$('#play')
 const music=createMusic()
-let sounds,selection
+let sounds,selection,outfit,storage,continuation
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let muted=false,mode='intro',w,c,timer,last=0,art,debug=new URLSearchParams(location.search).has('debug')
 const input=bindInput(()=>mode==='play',canvas)
+function checkpoint(){
+  if(mode==='intro'||w.result)return
+  const ok=writeSave(storage,w)
+  $('#saved').textContent=ok?'已自动保存':'本次进度仅在页面内保留'
+}
 function audio(id){
   if(!muted)sounds.play(id)
 }
@@ -47,6 +54,7 @@ function updateRoute(){
 function paint(){
   if(mode==='intro')titleArt(ctx,w,art,reduced.matches?0:Math.floor(performance.now()*.06))
   else if(mode==='map')drawAtlas(ctx,w,selection,art)
+  else if(mode==='wardrobe')drawWardrobe(ctx,outfit,c)
   else{
     paintGame(ctx,w,art,{debug,still:reduced.matches})
     updateRoute()
@@ -62,6 +70,7 @@ function resize(){
   paint()
 }
 function pause(next){
+  if(next==='paused')checkpoint()
   mode=next
   w.pending=0
   input.clear()
@@ -75,9 +84,21 @@ function pause(next){
   $('#note').textContent=next==='won'?'铜钥、翼印与吊桥 · 教会外墙通关':next==='lost'?'已保留探索进度 · 可以按 E 换一种武器':'按 Esc 继续'
 }
 function start(retry=false){
-  if(mode==='won')w=enter(c,progress(),0,'blade',w.build)
-  else if(mode==='lost'||retry)w=enter(c,w.progress,w.room,w.weapon,w.build)
+  const from=mode
+  if(mode==='intro'&&continuation){
+    const {p,room,weapon,build}=continuation
+    w=enter(c,p,room,weapon,build)
+    continuation=null
+  }else if(mode==='won'){
+    clearSave(storage)
+    w=enter(c,progress(),0,'blade',w.build)
+  }else if(mode==='lost'||retry){
+    if(mode==='lost')w.progress.madness=25
+    w=enter(c,w.progress,w.room,w.weapon,w.build)
+  }
+  $('#fresh').hidden=true
   mode='play';menu.hidden=true;$('#route').hidden=false
+  if(from!=='paused')checkpoint()
   input.clear();timer.reset();last=performance.now()
   try{music.start()}catch(e){console.warn('音频不可用',e)}
   music.setRoom(w.room)
@@ -85,6 +106,7 @@ function start(retry=false){
   paint()
 }
 function openPanel(name){
+  if(name==='wardrobe')outfit=openWardrobe(c,w)
   mode=name
   input.clear()
   timer.reset()
@@ -97,9 +119,19 @@ function mapKey(code){
   const ids=w.progress.visited.slice().sort((a,b)=>a-b)
   const delta=code==='ArrowLeft'?-1:code==='ArrowRight'?1:0
   selection=ids[(ids.indexOf(selection)+delta+ids.length)%ids.length]
-  if(code==='KeyP')togglePin(w.progress,selection)
+  if(code==='KeyP'){togglePin(w.progress,selection);checkpoint()}
   paint()
 }
+function gearKey(code){
+  if(code==='Escape'||code==='KeyB')return start()
+  if(code==='Enter'){
+    w.build=commitWardrobe(outfit,c)
+    return start()
+  }
+  editWardrobe(outfit,code,c)
+  paint()
+}
+const saveEvents=new Set(['portal','reward','pickup','winch','archive','low','mid','high','wrong','witness'])
 let lastTitle=0
 function frame(now){
   if(mode==='play'){
@@ -109,6 +141,7 @@ function frame(now){
       w=stepRoom(w,input.sample(),c)
       if(old!==w.room){music.setRoom(w.room);syncAudio()}
       w.events.forEach(audio)
+      if(w.events.some(id=>saveEvents.has(id))||w.swapAt===w.tick-1&&!w.stop)checkpoint()
     })
     paint()
     if(w.result)pause(w.result)
@@ -130,13 +163,26 @@ async function boot(){
   timer=clock(c.tickHz,c.maxCatchUpTicks)
   let build
   try{
-    const gear=JSON.parse(localStorage.getItem('abyss.gear'))
+    storage=window.localStorage
+    const gear=JSON.parse(storage.getItem('abyss.gear'))
     if(gear)build=resolveBuild(c,gear,'stone')
   }catch{}
   w=enter(c,progress(),0,'blade',build)
   resize()
   new ResizeObserver(resize).observe(canvas)
   button.disabled=false;button.textContent='开始冒险'
+  continuation=readSave(storage,c)
+  if(continuation){
+    button.textContent='继续冒险'
+    $('#note').textContent='上次到达 · '+rooms[continuation.room]
+    $('#fresh').hidden=false
+    $('#fresh').onclick=()=>{
+      if(!window.confirm('重新开始将覆盖本次冒险进度，确定继续？'))return
+      clearSave(storage)
+      continuation=null
+      start()
+    }
+  }
   button.onclick=()=>start()
   $('#sound').onclick=()=>{toggleSound();$('#sound').blur()}
   $('#expand').hidden=!document.fullscreenEnabled
@@ -147,6 +193,11 @@ async function boot(){
   }
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.altKey||e.ctrlKey)return
+    if(mode==='wardrobe'&&e.code!=='KeyM'){
+      e.preventDefault()
+      if(!e.repeat||e.code.startsWith('Arrow'))gearKey(e.code)
+      return
+    }
     if((mode==='play'||mode==='map')&&e.code==='Tab'&&!e.shiftKey)e.preventDefault()
     if(e.repeat)return
     if(mode==='map'&&e.code!=='KeyM'){
@@ -154,6 +205,7 @@ async function boot(){
       return
     }
     if(e.code==='Tab'&&!e.shiftKey&&mode==='play')return openPanel('map')
+    if(e.code==='KeyB'&&mode==='play')return openPanel('wardrobe')
     if(e.code==='KeyH'){debug=!debug;paint()}
     if(mode==='play'&&/^Digit[123]$/.test(e.code)){
       w.switchTo=['blade','great','spear'][Number(e.code.at(-1))-1]
@@ -165,6 +217,7 @@ async function boot(){
     if(e.code==='KeyM')toggleSound()
   })
   window.addEventListener('blur',()=>{if(mode==='play')pause('paused')})
+  window.addEventListener('pagehide',checkpoint)
   requestAnimationFrame(frame)
 }
 boot().catch(e=>{
