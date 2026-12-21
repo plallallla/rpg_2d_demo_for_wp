@@ -1,0 +1,125 @@
+import {separate} from './contact.mjs'
+import {createWorld} from '../sim/world.mjs'
+import {stepMotion} from '../sim/motion.mjs'
+import {enemies,gates,travel,platforms,reward,shrine,bells,lectern,branchTarget} from './route.mjs'
+import {createEnemy,updateEnemy} from './enemy.mjs'
+import {updateWeapon} from './weapon.mjs'
+
+export const weapons={blade:'快刀',great:'重剑',spear:'长枪'}
+export function enter(c,p,room,weapon='blade',build){
+  const w=createWorld(c,build)
+  if(!p.visited.includes(room))p.visited.push(room)
+  w.hero.x=235
+  w.knight=enemies[room]&&!p.cleared.includes(room)?createEnemy(enemies[room]):null
+  return Object.assign(w,{ward:room===5&&p.lamps.length===3,room,weapon,ammo:6,events:[],progress:p,airJump:false,
+    physics:{...c,room:{...c.room,oneWay:platforms(room)}}})
+}
+export function close(w,g){
+  return Math.abs(w.hero.x-g.x)<65&&Math.abs(w.hero.y-g.y)<20&&w.hero.grounded
+}
+function resonate(w,target){
+  const p=w.progress
+  if(target===lectern){
+    p.archive=true
+    w.copiedAt=w.tick
+    w.events.push('archive')
+    return
+  }
+  const correct=target===bells[p.bells]
+  p.bells=correct?p.bells+1:0
+  w.ring={target,at:w.tick,correct}
+  w.events.push(correct?target.sound:'wrong')
+}
+export function stepRoom(w,i,c){
+  const h=w.hero,p=w.progress
+  w.events=[]
+  if(w.result)return w
+  if(w.stop>0){
+    w.stop--
+    // Keep single taps during hit-stop; never replay a shot.
+    w.pending=(w.pending||0)|(i.pressed&~16)
+    return w
+  }
+  if(w.pending){i={...i,pressed:i.pressed|w.pending};w.pending=0}
+  const prevFacing=h.facing,ground=h.grounded,enemy=w.knight,oldHP=enemy?.hp
+  w.attackBox=w.dangerBox=null
+  if(i.pressed&256){w.swapUntil=w.tick+24;w.switchTo=null}
+  if(w.swapUntil>w.tick&&(!w.wp||w.wp.act==="idle")){
+    w.swapUntil=0;w.swapAt=w.tick;w.events.push("click")
+    const list=Object.keys(weapons)
+    w.weapon=w.switchTo||list[(list.indexOf(w.weapon)+1)%list.length]
+  }
+  if(p.wing&&!h.grounded&&!w.airJump&&w.tick>=w.player.coyoteUntil&&
+    w.tick>=w.player.dashEnd&&(i.pressed&1)){
+    w.takeoff={x:h.x,y:h.y,at:w.tick,life:22}
+    w.flipAt=w.tick
+    w.airJump=true
+    w.player.coyoteUntil=w.tick+1
+  }
+  if(w.room===0&&p.bridge&&w.tick-(w.leverAt??-30)>=24){
+    w.physics.room.oneWay[0].right=667
+  }
+  const moves=[]
+  stepMotion(w,i,w.physics,moves)
+  if(moves.length){
+    w.rush={x:h.x,y:h.y,at:w.tick,life:13,dir:h.facing}
+    w.events.push('dash')
+  }
+  if(h.grounded)w.airJump=false
+  if(!ground&&h.grounded){
+    w.landAt=w.tick
+    w.touchdown={x:h.x,y:h.y,at:w.tick,life:14}
+  }
+  separate(w,'hero')
+  updateWeapon(w,i)
+  if(h.facing!==prevFacing){w.turnAt=w.tick;w.turnFrom=prevFacing}
+  if(w.knight){
+    if(w.knight.hp>0)updateEnemy(w)
+    separate(w,'enemy')
+    if(enemy.hp<oldHP){
+      w.damage={at:w.tick,x:enemy.x,y:enemy.y,amount:oldHP-Math.max(0,enemy.hp)}
+      w.stop=w.weapon==='great'?4:2
+    }
+    if(w.events.includes('hurt')){w.hurtAt=w.tick;w.stop=3}
+    if(w.events.includes('parry')||w.events.includes('ward')){w.parryAt=w.tick;w.stop=5}
+    if(h.hp<=0)w.result='lost'
+    else if(w.knight.hp<=0){
+      w.ashes={x:enemy.x,y:enemy.y,at:w.tick,life:42}
+      w.rewardAt=w.tick
+      reward(w.room,p)
+      w.events.push('reward')
+      w.knight=null
+      if(w.room===5)w.result='won'
+    }
+  }else{
+    // Accept an interaction tapped just before landing at the destination.
+    if(i.pressed&128)w.interactUntil=w.tick+12
+    if(w.tick<w.interactUntil){
+      const target=branchTarget(w.room,p,a=>close(w,a))
+      if(target){
+        resonate(w,target)
+        w.interactUntil=0
+      }
+      const altar=shrine(w.room)
+      if(altar&&close(w,altar)&&!p.lamps.includes(w.room)){
+        p.lamps.push(w.room)
+        w.interactUntil=0
+        w.litAt=w.tick
+        w.events.push('pickup')
+      }
+      const g=gates(w.room,p).find(g=>close(w,g))
+      if(g)w.interactUntil=0
+      const lowered=p.bridge
+      const to=travel(w.room,p,g)
+      if(to!==w.room){
+        const next=enter(c,p,to,w.weapon,w.build)
+        next.events.push('portal')
+        return next
+      }
+      if(g?.lock){w.feedback=g.lock;w.feedbackUntil=w.tick+65}
+      if(g?.to==='lever'&&!g.lock&&!lowered){w.leverAt=w.tick;w.events.push('winch')}
+    }
+  }
+  w.tick++
+  return w
+}

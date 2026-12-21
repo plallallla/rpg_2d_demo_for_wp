@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深渊回响 · 教会训练场</title>
+<link rel="stylesheet" href="styles.css">
+<main>
+<header><div><small>ABYSSAL ECHOES　 /　 01</small><h1>深渊回响</h1></div><a href="adventure.html" style="color:#95ebdc">进入冒险 · 断誓之夜 →</a></header>
+<section>
+<canvas width="960" height="540" aria-label="教会训练场"></canvas>
+<div id="menu"><div id="summary" hidden></div><button id="play" disabled>正在准备场景…</button><div id="note"></div></div>
+</section>
+<footer><button id="equip" disabled>B · 配装</button><button id="mute" disabled aria-pressed="false">声音：开</button><div><kbd>J</kbd><kbd>左键</kbd> 轻击</div><div><kbd>K</kbd><kbd>右键</kbd> 蓄力重击</div><div><kbd>A</kbd><kbd>D</kbd> 移动</div><div><kbd>Space</kbd> 长按高跳</div><div><kbd>Shift</kbd> 冲刺</div><div><kbd>G</kbd> 地面</div><div><kbd>M</kbd> 静音</div><div><kbd>R</kbd> 重来</div><div><kbd>Esc</kbd> 暂停</div></footer>
+</main>
+<dialog id="gear">
+<h2>猎人配装 <small> / MOVEMENT LAB</small></h2>
+<nav><label>训练地面 <select></select></label>　预设 </nav>
+<output></output>
+<div id="slots"></div>
+<div class="apply"><span>武器基础负重 3 kg · 超载增加惯性</span><button id="cancel">取消</button><button id="save">应用配装</button></div>
+</dialog>
+<script>if(location.protocol==='file:')document.querySelector('#note').textContent='请在项目目录运行 python3 -m http.server 8000 ，访问 localhost:8000'</script>
+<script type="module" src="src/main.js"></script>
+</html>

@@ -1,0 +1,47 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--gold:#e2c693;--paper:#fff2d3;--serif:Georgia,"Songti SC",STSong,"Noto Serif CJK SC",serif}
+body{margin:0;min-height:100svh;display:grid;place-items:center;color:#c0c8cc;background:radial-gradient(ellipse at 37% 0,#142937,#070e19 55%,#04070d);font:14px system-ui}
+main{width:min(95vw,1500px,max(710px,calc((100svh - 203px)*16/9)));padding:16px 0}
+header,nav,footer,footer span,.extras,#route:not([hidden]),.kicker{display:flex;align-items:center}
+header{margin-bottom:16px;gap:13px}
+h1{font:600 21px var(--serif);letter-spacing:.2em;margin:0;color:var(--paper)}
+small,.extras{font:11px Georgia,serif;color:#95a3ad;letter-spacing:.22em}
+nav{margin-left:auto;gap:16px}
+svg{width:21px;height:21px;stroke:currentColor;stroke-linejoin:round;stroke-width:1.6;fill:none}
+.mark{width:29px;height:36px;color:var(--gold)}
+a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit}
+button{background:none;padding:0;border:0;display:grid;place-items:center}
+nav button{width:30px;height:32px}
+a:hover,button:hover{color:var(--paper)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+.silent,[aria-pressed=true] .wave{display:none}
+[aria-pressed=true] .silent{display:block}
+#stage{position:relative;aspect-ratio:16/9;container-type:inline-size;outline:1px solid #8f815e8c;box-shadow:0 14px 55px #0008}
+canvas{width:100%;display:block;aspect-ratio:16/9}
+#stage:before,#stage:after{content:"";height:18px;position:absolute;z-index:1;pointer-events:none;left:-2px;right:-2px;top:-2px;background:linear-gradient(90deg,var(--gold) 4%,transparent 4% 96%,var(--gold) 96%) top /100% 2px no-repeat;border-inline:2px solid var(--gold)}
+#stage:after{transform:scaleY(-1);top:auto;bottom:-2px}
+#menu:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse,#040a14f2,#040a1488)}
+#menu.intro{background:none;justify-items:start}
+.intro #panel{width:49%;margin-top:6%}
+.kicker{justify-content:center;gap:1.3cqw;font:1.12cqw Georgia,serif;color:var(--gold);letter-spacing:.32em}
+.kicker i{height:1px;width:6cqw;background:linear-gradient(90deg,transparent,var(--gold));position:relative}
+.kicker i:last-child{transform:rotate(180deg)}
+.kicker i:after{content:"";width:.48cqw;height:.48cqw;position:absolute;right:0;top:50%;transform:translateY(-50%) rotate(45deg);background:var(--gold)}
+h2{margin:1.5cqw 0 1cqw;text-shadow:0 3px 16px #000b;font:600 5cqw var(--serif);letter-spacing:.12em;text-indent:.12em;color:var(--paper)}
+.intro h2{font-size:7cqw}
+#note{font:1.45cqw/1.8 var(--serif);letter-spacing:.12em;color:#d0e1e0;margin:0 0 4.3cqw}
+#play{position:relative;background:linear-gradient(120deg,#d9b57a,#fff0bf,#d9b57a);color:#19222b;clip-path:polygon(0 50%,8% 0,92% 0,100% 50%,92% 100%,8% 100%);font:600 1.8cqw var(--serif);width:21cqw;height:5.2cqw;letter-spacing:.22em;text-indent:.22em;margin:auto;transition:filter .2s}
+#play:before{content:"";position:absolute;inset:7% 9%;border-block:1px solid #80592885}
+#play:hover,#play:focus-visible{filter:brightness(1.14)}
+#play:disabled{cursor:wait}
+footer{justify-content:space-between;flex-wrap:wrap;gap:14px 10px;margin:22px 0;color:#b9c6cc;font-size:13px}
+footer span{gap:6px}
+kbd{font:12px system-ui;border-radius:3px;border:1px solid #40505c;border-bottom-width:2px;color:#f0e6d5;min-width:20px;text-align:center;padding:2px 5px;background:#0f1a26}
+.extras{border-top:1px solid #273441;padding-top:12px;justify-content:space-between;letter-spacing:.08em;font:12px system-ui}
+#route{padding-top:14px;gap:18px;justify-content:center;font-size:13px;letter-spacing:.08em;color:#81919f}
+#route b{color:var(--gold);font-weight:500}
+main:fullscreen{width:100vw;background:#030712;padding:0;display:grid;place-items:center}
+main:fullscreen #stage{width:min(100vw,177.77vh)}
+main:fullscreen :is(header,footer,.extras,#route){display:none!important}
+@media(max-width:900px){small{display:none}footer{justify-content:center;gap:8px 14px}#route{gap:6px;font-size:11px}nav{gap:7px}h1{font-size:17px}header{gap:6px}}

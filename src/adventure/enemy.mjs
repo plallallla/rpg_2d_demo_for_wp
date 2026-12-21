@@ -1,0 +1,318 @@
+import {stamp,bloom} from './art.mjs'
+import {body,intersects,strike} from './contact.mjs'
+// 冒险模式敌人：猎犬 / 重甲守卫 / 凝视者 / 断誓骑士
+const GY = 450, W = 960, TAU = Math.PI * 2;
+const GOLD = '#d9a441', EYE = '#ffd76a', BONE = '#e8e0d0';
+
+const DEF = {
+  hound: { hp: 42, sp: 2.2, keep: 0, cd: 70, c: '#c8322a' },
+  guard: { hp: 95, sp: 0.7, keep: 0, cd: 92, c: '#8e2b28' },
+  seer: { hp: 55, sp: 1.1, keep: 240, cd: 82, c: '#7b2f86' },
+  boss: { hp: 210, sp: 1.0, keep: 0, cd: 55, c: '#6d2a3a' },
+};
+
+// wind=预警(可枪反) act=生效 rec=收招硬直
+const MOVES = {
+  hound: [{ wind: 26, act: 20, rec: 28, range: 320,
+    run: (e, w) => { e.x += e.dir * 9; w.dangerBox=strike(e,e.dir,38,46,0); if (intersects(w.dangerBox,body(w.hero))) hurt(e, w, 10, 6); } }],
+  guard: [{ wind: 46, act: 12, rec: 34, range: 88,
+    run: (e, w) => { e.x += e.dir * 3; if (w.tick === e.until - mv(e).act + 1) w.events.push('swing'); melee(e, w, 16, 96);
+      if (w.tick === e.until - mv(e).act + 1) e.wave = { x: e.x + e.dir * 30, vx: e.dir * 5.2, life: 46 }; } }],
+  seer: [{ wind: 48, act: 16, rec: 10, range: 470,
+    run: (e, w) => { if(w.tick !== e.until - mv(e).act + 1)return; e.shots.push({ x: e.x + e.dir * 20, y: e.y - 48, vx: e.dir * 3.4, dmg: 12 });
+      w.events.push('warning'); } }],
+  boss: [{ wind: 38, act: 16, rec: 32, range: 160,
+    run: (e, w) => { e.x += e.dir * (e.phase === 2 ? 10 : 7); if (w.tick === e.until - mv(e).act + 1) w.events.push('swing'); melee(e, w, 18, 76); } },
+  { wind: 42, act: 34, rec: 38, range: 360, leap: true, run: () => {} }],
+};
+
+const mv = (e) => MOVES[e.type][e.move];
+const fx = (e) => (e.state === 'act' ? e.dir : e.facing);
+
+function near(e, w, rx, ry) {
+  return Math.abs(w.hero.x - e.x) < rx && Math.abs(w.hero.y - e.y) < ry;
+}
+
+function melee(e, w, dmg, reach) {
+  w.dangerBox=strike(e,e.dir,reach,76,12);
+  if(intersects(w.dangerBox,body(w.hero))) hurt(e, w, dmg, 4);
+}
+
+function hurt(e, w, dmg, kb) {
+  const h = w.hero;
+  if (w.tick < h.invulnerableUntil) return;
+  if(w.ward){
+    w.ward=false
+    w.wardBreak=w.tick
+    h.invulnerableUntil=w.tick+45
+    w.events.push('ward')
+    return
+  }
+  h.hp = Math.max(0, h.hp - dmg);
+  h.invulnerableUntil = w.tick + 45;
+  h.vx = kb * 40 * (h.x >= e.x ? 1 : -1);
+  w.events.push('hurt');
+}
+
+export function createEnemy(type) {
+  const d = DEF[type] || DEF.hound;
+  return { type, x: type === 'boss' ? 780 : 660, y: GY, facing: -1, dir: -1, vy: 0,
+    hp: d.hp, maxHp: d.hp, stunUntil: 0, phase: 1, state: 'idle', until: 0, cd: 55,
+    warn: 0, wr: 0.05, parryOpen: false, shots: [], wave: null, move: 0, chain: 0 };
+}
+
+export function updateEnemy(w) {
+  const e = w.knight;
+  if (!e || e.hp <= 0) return;
+  const D = DEF[e.type], h = w.hero, dx = h.x - e.x, ad = Math.abs(dx);
+  const p2 = e.phase === 2;
+
+  // Phase break: a floor-wide pulse. Jumping or a timed dash avoids it.
+  if (e.quakeAt === w.tick) {
+    w.events.push('swing');
+    if (h.grounded) hurt(e,w,22,8);
+  }
+  // 硬直：取消攻击
+  if (w.tick < e.stunUntil) { e.state = 'idle'; e.until = 0; e.warn = 0; e.parryOpen = false; return; }
+
+  // 断誓骑士：半血换阶段
+  if (e.type === 'boss' && !p2 && e.hp <= e.maxHp / 2) {
+    e.y = GY; e.vy = 0; e.warn = 0; e.parryOpen = false; e.quakeAt=w.tick+62; e.phase = 2; e.state = 'idle'; e.cd = 40; e.stunUntil = w.tick + 36;
+    w.events.push('warning'); return;
+  }
+
+  if (e.state === 'idle' || e.state === 'rec') { e.facing = dx >= 0 ? 1 : -1; e.dir = e.facing; }
+
+  if (e.state === 'idle') {
+    if (ad > D.keep + 30) e.x += e.facing * D.sp * (p2 ? 1.6 : 1);
+    else if (ad < D.keep - 60) e.x -= e.facing * D.sp * 1.4;
+    if (e.cd <= 0) {
+      e.move = e.type === 'boss' ? (ad > 200 ? 1 : 0) : 0;
+      const m = mv(e);
+      if (ad <= m.range) {
+        const dur = Math.round(m.wind * (p2 ? 0.6 : 1));
+        e.state = 'wind'; e.until = w.tick + dur; e.wr = 1 / dur;
+        w.events.push('warning');
+      }
+    }
+    e.cd--;
+  } else if (e.state === 'wind') {
+
+    if (w.tick >= e.until) {
+      e.state = 'act'; e.until = w.tick + mv(e).act;
+      if (mv(e).leap) e.vy = -12;
+    }
+  } else if (e.state === 'act') {
+    mv(e).run(e, w);
+    if (mv(e).leap) {
+      e.x += e.dir * 6; e.vy += 0.75; e.y += e.vy;
+      if (e.y >= GY) { e.y = GY; e.vy = 0; e.until = w.tick; w.events.push('swing');
+        if (near(e, w, 76, 60) && h.grounded) hurt(e, w, 20, 7); }
+    }
+    if (w.tick >= e.until) { e.state = 'rec'; e.until = w.tick + mv(e).rec; }
+  } else if (w.tick >= e.until) {
+    // 二阶段骑士：突刺后接一记更快的回身刺
+    if (p2 && e.type === 'boss' && e.move === 0 && !e.chain) {
+      e.chain = 1; e.state = 'wind'; e.until = w.tick + 22; e.wr = 1 / 22;
+      w.events.push('warning');
+    } else {
+      e.chain = 0; e.state = 'idle'; e.warn = 0;
+      e.cd = D.cd + (p2 ? -20 : 20);
+    }
+  }
+
+  e.x = Math.max(44, Math.min(W - 44, e.x));
+  e.warn = e.state === 'wind' ? Math.min(1, e.warn + e.wr) : 0;
+  e.parryOpen = e.state === 'wind' && e.until > w.tick && e.until - w.tick <= (p2 ? 9 : 13);
+
+  e.shots = e.shots.filter((s) => {
+    s.x += s.vx; s.y += Math.sin(w.tick * 0.15) * 0.5;
+    if (w.tick >= h.invulnerableUntil && Math.abs(s.x - h.x) < 16 && Math.abs(s.y - (h.y - 38)) < 42) {
+      hurt(e, w, s.dmg, 3); return false;
+    }
+    return s.x > -30 && s.x < W + 30;
+  });
+  if (e.wave) {
+    e.wave.x += e.wave.vx; e.wave.life--;
+    if (h.grounded && Math.abs(h.x - e.wave.x) < 22) { hurt(e, w, 12, 5); e.wave = null; }
+    else if (e.wave.life <= 0 || e.wave.x < -20 || e.wave.x > W + 20) e.wave = null;
+  }
+}
+
+// ── 绘制 ─────────────────────────────────────
+function limb(ctx, pts, c, lw) {
+  ctx.strokeStyle = c; ctx.lineWidth = lw;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke();
+}
+
+function blob(ctx, x, y, r, c) {
+  ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+
+function plate(ctx,points,fill,rim){
+  ctx.beginPath()
+  for(const [x,y] of points)ctx.lineTo(x,y)
+  ctx.closePath()
+  ctx.fillStyle=fill;ctx.fill()
+  if(rim){ctx.strokeStyle=rim;ctx.lineWidth=.85;ctx.stroke()}
+}
+
+function armor(ctx,o,art){
+  // The painted silhouette ends at the belt. Keep legs, cape and weapon articulated.
+  if(o.horns && stamp(ctx,art,'lord',-5,-25,52,61))return
+  if(o.robe && stamp(ctx,art,'oracle',-3,-25,39,54))return
+  if(o.ham && stamp(ctx,art,'sentry',-1,-25,44,54))return
+  ctx.fillStyle = o.c; ctx.strokeStyle = o.g || GOLD; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-13, -58); ctx.lineTo(13, -58);
+  ctx.lineTo(9, -30); ctx.lineTo(-9, -30); ctx.closePath(); ctx.fill(); ctx.stroke();
+  blob(ctx, -10, -55, 6, o.g || GOLD); blob(ctx, 12, -55, 6, o.g || GOLD);
+  blob(ctx, 2, -67, 8, o.c);
+  if (o.hood) { ctx.fillStyle = o.hood; ctx.beginPath(); ctx.arc(1, -66, 10, Math.PI * 0.45, Math.PI * 1.55); ctx.fill(); }
+  if (o.horns) { limb(ctx, [[-3, -74], [-9, -84]], GOLD, 3); limb(ctx, [[7, -74], [13, -84]], GOLD, 3); }
+  if (o.eyeR) blob(ctx, 6, -68, o.eyeR, o.eye || EYE);
+}
+
+function figure(ctx, o, art) {
+  const s = o.s || 1
+  ctx.save();ctx.translate(o.x,o.y);ctx.scale(o.f*s,s)
+  ctx.lineJoin='round'
+  if(o.cape){
+    const flutter=o.flut||0
+    plate(ctx,[[-8,-55],[-38-flutter,-12],[-29,-18],[-32,-4],[-17,-13],[-19,-4],[2,-36]],o.cape,'#c45042')
+    plate(ctx,[[-10,-48],[-34-flutter,-17],[-15,-26]],'#8c1b28')
+  }
+  if(o.robe){
+    ctx.translate(0,o.bob)
+    plate(ctx,[[-9,-34],[-21,-1],[-6,-8],[0,-4],[9,-9],[17,0],[10,-34]],'#241330','#a56ab0')
+    plate(ctx,[[-6,-32],[0,-6],[5,-32]],'#551b69','#d3a15c')
+    bloom(ctx,0,-8,25,'#de68fc',.32)
+  }else{
+    for(const dir of [-1,1]){
+      const x=dir*(10-o.leg),knee=dir*8+4
+      const path=[[dir*5,-33+o.bob],[knee,-15],[x,-3],[x+6,-2]]
+      limb(ctx,path,'#a08063',8)
+      limb(ctx,path,'#161526',6.3)
+      limb(ctx,[[knee-3,-16],[knee+3,-17]],'#dcb078',2)
+      limb(ctx,[[x,-11],[x,-6]],'#54516c',3)
+    }
+    ctx.translate(0,o.bob)
+    plate(ctx,[[-10,-32],[-16,-15],[-5,-18],[0,-12],[13,-17],[10,-31]],o.c,'#ab7453')
+  }
+  armor(ctx,o,art)
+  if(o.horns && o.eyeR>3)bloom(ctx,8,-46,31,'#ff2e13',.54)
+  const palm=o.arm||o.wp[0]
+  limb(ctx,[[9,-49],palm],'#bc945a',6.5)
+  limb(ctx,[[9,-49],palm],'#261933',4.5)
+  ctx.translate(...palm)
+  if(o.ham){
+    ctx.rotate(-.5)
+    limb(ctx,[[-7,0],[21,0]],'#cf884a',4)
+    plate(ctx,[[8,-12],[20,-12],[24,-9],[24,10],[19,13],[7,11],[10,0]],'#231f2b','#e9ca88')
+    limb(ctx,[[19,-9],[19,10]],'#ff9443',2)
+    limb(ctx,[[10,0],[16,0]],'#ffb13c',2)
+  }else if(o.wp){
+    ctx.rotate(Math.atan2(o.wp[1][1]-palm[1],o.wp[1][0]-palm[0]))
+    plate(ctx,[[4,-3],[16,-6],[46,0],[16,6],[4,3]],'#432431','#ffdaa2')
+    plate(ctx,[[7,1],[44,0],[16,5]],'#ec6944')
+    limb(ctx,[[9,-9],[4,0],[9,9]],'#ddb677',2.5)
+    limb(ctx,[[-8,0],[4,0]],'#e59150',3)
+  }
+  blob(ctx,0,0,3.7,'#b19065')
+  blob(ctx,0,0,2.5,'#2a1d37')
+  ctx.restore()
+}
+
+function drawHound(ctx, e, w) {
+  const ph=w.tick*.45, stride=e.state==='act'?12:e.state==='idle'?6:1
+  const edge=e.parryOpen?'#ffe489':'#f66d42'
+  ctx.save();ctx.translate(e.x,e.y);ctx.scale(fx(e)*(1+e.warn*.18),1-e.warn*.34)
+  ctx.lineJoin='round'
+  for(const side of [-1,1]){
+    for(const hip of [-14,11]){
+      const end=hip+side*Math.sin(ph+hip*.12)*stride
+      const path=[[hip,-16],[hip+(hip<0?-6:5),-10],[end,-2],[end+3,-2]]
+      limb(ctx,path,side<0?'#923337':edge,4.3)
+      limb(ctx,path,'#2d1526',2.4)
+    }
+  }
+  const wave=4*Math.sin(ph*.45)
+  plate(ctx,[[-14,-21],[-27,-25],[-45,-36+wave],[-35,-22+wave],[-41,-24+wave],[-26,-16],[-14,-14]],'#ad2531',edge)
+  plate(ctx,[[-21,-16],[-14,-25],[-2,-23],[-12,-32],[3,-29],[-1,-38],[15,-28],[22,-16],[10,-9],[-14,-12]],'#1b1524',edge)
+  for(let i=0;i<3;i++)limb(ctx,[[-6+i*6,-26-i*2],[i*6,-16]],'#ba4c36',1.9)
+  plate(ctx,[[14,-23],[8,-41],[20,-32],[23,-39],[26,-25],[35,-20],[32,-16],[22,-16],[27,-12],[18,-14]],'#401831',edge)
+  bloom(ctx,24,-23,13,'#ff391e',.92)
+  limb(ctx,[[20,-25],[26,-23]],'#fff5b0',2.2)
+  ctx.restore()
+}
+
+function drawGuard(ctx, e, w, art) {
+  const remain = e.state === 'wind' ? Math.max(0, (e.until - w.tick) / 46) : 0;
+  const act = e.state === 'act';
+  const lift=e.state==='wind'?1-remain:0
+  const fall=act?Math.min(1,(13-e.until+w.tick)/4):0
+  const recover=e.state==='rec'?Math.max(0,(e.until-w.tick)/34):0
+  const hx=act?5+45*fall:22-17*lift+28*recover
+  const hy=act?-88+78*fall:-44-44*lift+34*recover
+  figure(ctx, { x: e.x, y: e.y, f: fx(e), s: 1.1, c: e.parryOpen ? '#b8383a' : DEF.guard.c,
+    leg: Math.sin(w.tick * 0.18) * 5, bob: Math.sin(w.tick * 0.12) * 1.5,
+    eyeR: 2, wp: [[hx, hy], [hx + 12, hy - 8]], ham: [hx + 12, hy - 8] },art);
+  if (e.wave) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, e.wave.life / 18);
+    ctx.strokeStyle = '#ff7a4a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(e.wave.x, GY - 3, 13 + Math.sin(w.tick * 0.6) * 3, Math.PI, TAU); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawSeer(ctx, e, w, art) {
+  figure(ctx, { x: e.x, y: e.y, f: fx(e), c: DEF.seer.c, robe: DEF.seer.c, hood: '#5a215f',
+    bob: Math.sin(w.tick * 0.1) * 4, arm: [20+7*e.warn, -46-30*e.warn],
+    eye: e.parryOpen ? '#ff5a3c' : EYE, eyeR: 3 + e.warn * 3 },art);
+  if(e.warn>0)blob(ctx,e.x+e.facing*28,e.y-52-30*e.warn,2+6*e.warn,EYE)
+  for (const s of e.shots) {
+    ctx.save(); ctx.translate(s.x, s.y); blob(ctx, 0, 0, 5, EYE);
+    ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 8 + Math.sin(w.tick * 0.4) * 2, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawBoss(ctx, e, w, art) {
+  const p2 = e.phase === 2, wind = e.state === 'wind';
+  let tip = [26, -20];
+  if (e.move === 0) tip = wind ? [6, -48] : e.state === 'act' ? [48, -46] : tip;
+  else tip = wind ? [12, -78] : e.state === 'act' ? [16, -86] : tip;
+  if(wind)tip=[tip[0]-e.warn*13,tip[1]-e.warn*11]
+  if(e.state==='rec'){
+    const r=Math.min(1,(e.until-w.tick)/32)
+    tip=[26+18*r,-20+11*r]
+  }
+  figure(ctx, { x: e.x, y: e.y, f: fx(e), s: 1.2, c: p2 ? '#a8202a' : DEF.boss.c,
+    bob: Math.sin(w.tick * .09) * 1.2,
+    cape: p2 ? '#4a0f16' : '#2a1420', flut: Math.sin(w.tick * 0.1) * 6,
+    horns: true, leg: Math.sin(w.tick * 0.15) * 1.5,
+    eye: p2 ? '#ff5a3c' : EYE, eyeR: p2 ? 3.5 : 2.5,
+    wp: [tip, [tip[0] + (wind?-18:26), tip[1] - (wind?25:8)], BONE] },art);
+}
+
+export function drawEnemy(ctx, w, art) {
+  const e = w.knight;
+  if (!e || e.hp <= 0) return;
+  ctx.save();
+  if(e.quakeAt>w.tick){
+    const width=480*(1-(e.quakeAt-w.tick)/62);
+    ctx.fillStyle='#f9665688';
+    ctx.fillRect(480-width,444,2*width,6);
+    ctx.textAlign='center';ctx.font='bold 17px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui';
+    ctx.fillStyle='#fff1c9';ctx.fillText('裂地 · 起跳',480,188);
+  }
+  if (w.tick < e.stunUntil) ctx.globalAlpha = 0.55;
+  if (e.type === 'hound') drawHound(ctx, e, w);
+  else if (e.type === 'guard') drawGuard(ctx, e, w, art);
+  else if (e.type === 'seer') drawSeer(ctx, e, w, art);
+  else drawBoss(ctx, e, w, art);
+  ctx.restore();
+}

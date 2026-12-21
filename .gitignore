@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+.claude/
+.codex/
+.vscode/
+coverage/

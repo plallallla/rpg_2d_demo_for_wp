@@ -1,0 +1,174 @@
+import {resolveBuild} from '../sim/build.mjs'
+import {loadArt} from './art.mjs'
+import {paintGame,titleArt} from './presentation.mjs'
+import {createMusic} from './music.mjs'
+import {enter,stepRoom} from './game.mjs'
+import {progress,rooms,togglePin} from './route.mjs'
+import {drawAtlas} from './atlas.mjs'
+import {soundBank} from './soundbank.mjs'
+import {bindInput} from '../platform/input.js'
+import {clock} from '../platform/clock.mjs'
+
+const $=s=>document.querySelector(s)
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),menu=$('#menu'),button=$('#play')
+const music=createMusic()
+let sounds,selection
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let muted=false,mode='intro',w,c,timer,last=0,art,debug=new URLSearchParams(location.search).has('debug')
+const input=bindInput(()=>mode==='play',canvas)
+function audio(id){
+  if(!muted)sounds.play(id)
+}
+function syncAudio(){
+  const active=!muted&&mode==='play'
+  music.mute(!active)
+  sounds.scene(w.room,active)
+}
+function toggleSound(){
+  muted=!muted
+  syncAudio()
+  $('#sound').setAttribute('aria-pressed',String(muted))
+}
+function updateRoute(){
+  const p=w.progress
+  const marks=[['key','墓园铜钥'],['wing','二段跳'],['bridge','吊桥'],['shortcut','捷径'],['lamps','魂灯 '+p.lamps.length+'/3']]
+  if(p.visited.includes(6))marks.push(['archive',p.archive?'回声抄本':'钟鸣 '+p.bells+'/3'])
+  const route=$('#route')
+  const key=marks.map(([k])=>k==='lamps'?p.lamps.length:+p[k]).join('')+':'+p.bells
+  if(route.dataset.state===key)return
+  route.dataset.state=key
+  route.replaceChildren(...marks.map(([k,name])=>{
+    const on=k==='lamps'?p.lamps.length===3:p[k]
+    const el=document.createElement(on?'b':'span')
+    el.textContent=(on?'◆ ':'◇ ')+name
+    return el
+  }))
+}
+function paint(){
+  if(mode==='intro')titleArt(ctx,w,art,reduced.matches?0:Math.floor(performance.now()*.06))
+  else if(mode==='map')drawAtlas(ctx,w,selection,art)
+  else{
+    paintGame(ctx,w,art,{debug,still:reduced.matches})
+    updateRoute()
+  }
+}
+function resize(){
+  const width=Math.min(1920,Math.round(canvas.clientWidth*devicePixelRatio))
+  if(width>0&&canvas.width!==width){
+    canvas.width=width
+    canvas.height=Math.round(width*9/16)
+  }
+  ctx.setTransform(canvas.width/960,0,0,canvas.height/540,0,0)
+  paint()
+}
+function pause(next){
+  mode=next
+  w.pending=0
+  input.clear()
+  timer.reset()
+  menu.className=next
+  menu.hidden=false
+  syncAudio()
+  $('#chapter').textContent=rooms[w.room]
+  $('h2').textContent={lost:'回响消散',paused:'旅途暂停',won:'断誓骑士已倒下'}[next]
+  button.textContent={lost:'重试本房间',paused:'继续',won:'再走一次'}[next]
+  $('#note').textContent=next==='won'?'铜钥、翼印与吊桥 · 教会外墙通关':next==='lost'?'已保留探索进度 · 可以按 E 换一种武器':'按 Esc 继续'
+}
+function start(retry=false){
+  if(mode==='won')w=enter(c,progress(),0,'blade',w.build)
+  else if(mode==='lost'||retry)w=enter(c,w.progress,w.room,w.weapon,w.build)
+  mode='play';menu.hidden=true;$('#route').hidden=false
+  input.clear();timer.reset();last=performance.now()
+  try{music.start()}catch(e){console.warn('音频不可用',e)}
+  music.setRoom(w.room)
+  syncAudio()
+  paint()
+}
+function openPanel(name){
+  mode=name
+  input.clear()
+  timer.reset()
+  selection=w.room
+  syncAudio()
+  paint()
+}
+function mapKey(code){
+  if(code==='Escape'||code==='Tab')return start()
+  const ids=w.progress.visited.slice().sort((a,b)=>a-b)
+  const delta=code==='ArrowLeft'?-1:code==='ArrowRight'?1:0
+  selection=ids[(ids.indexOf(selection)+delta+ids.length)%ids.length]
+  if(code==='KeyP')togglePin(w.progress,selection)
+  paint()
+}
+let lastTitle=0
+function frame(now){
+  if(mode==='play'){
+    timer.advance(Math.max(0,now-last),()=>{
+      if(w.result)return
+      const old=w.room
+      w=stepRoom(w,input.sample(),c)
+      if(old!==w.room){music.setRoom(w.room);syncAudio()}
+      w.events.forEach(audio)
+    })
+    paint()
+    if(w.result)pause(w.result)
+  }else if(mode==='intro'&&!reduced.matches&&now-lastTitle>=1000/30){
+    paint();lastTitle=now
+  }
+  last=now
+  requestAnimationFrame(frame)
+}
+async function boot(){
+  const read=async path=>{
+    const res=await fetch(path)
+    if(!res.ok)throw Error(path+' '+res.status)
+    return res.json()
+  }
+  const [config,manifest,images]=await Promise.all([read('data/demo-v1.json'),read('assets/manifest.json'),loadArt()])
+  c=config;art=images
+  sounds=soundBank(manifest.sounds)
+  timer=clock(c.tickHz,c.maxCatchUpTicks)
+  let build
+  try{
+    const gear=JSON.parse(localStorage.getItem('abyss.gear'))
+    if(gear)build=resolveBuild(c,gear,'stone')
+  }catch{}
+  w=enter(c,progress(),0,'blade',build)
+  resize()
+  new ResizeObserver(resize).observe(canvas)
+  button.disabled=false;button.textContent='开始冒险'
+  button.onclick=()=>start()
+  $('#sound').onclick=()=>{toggleSound();$('#sound').blur()}
+  $('#expand').hidden=!document.fullscreenEnabled
+  $('#expand').onclick=async()=>{
+    $('#expand').blur()
+    if(document.fullscreenElement)await document.exitFullscreen()
+    else await $('main').requestFullscreen()
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.metaKey||e.altKey||e.ctrlKey)return
+    if((mode==='play'||mode==='map')&&e.code==='Tab'&&!e.shiftKey)e.preventDefault()
+    if(e.repeat)return
+    if(mode==='map'&&e.code!=='KeyM'){
+      if(!e.shiftKey)mapKey(e.code)
+      return
+    }
+    if(e.code==='Tab'&&!e.shiftKey&&mode==='play')return openPanel('map')
+    if(e.code==='KeyH'){debug=!debug;paint()}
+    if(mode==='play'&&/^Digit[123]$/.test(e.code)){
+      w.switchTo=['blade','great','spear'][Number(e.code.at(-1))-1]
+      w.swapUntil=w.tick+24
+    }
+    if(e.code==='Enter'&&mode!=='play'&&!e.target.closest('button,a')){e.preventDefault();start()}
+    if(e.code==='Escape'){if(mode==='play')pause('paused');else if(mode==='paused')start()}
+    if(e.code==='KeyR'&&mode!=='intro')start(true)
+    if(e.code==='KeyM')toggleSound()
+  })
+  window.addEventListener('blur',()=>{if(mode==='play')pause('paused')})
+  requestAnimationFrame(frame)
+}
+boot().catch(e=>{
+  $('#note').textContent='载入失败，请通过本地 HTTP 服务打开。'
+  button.disabled=false;button.textContent='重新加载';button.onclick=()=>location.reload()
+  console.error(e)
+})

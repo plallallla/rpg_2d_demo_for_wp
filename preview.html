@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深渊回响 · 素材图鉴</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--paper:#f8edd2;--gold:#e7c387;--line:#373745;--serif:Georgia,"Songti SC",STSong,serif}
+body{background:radial-gradient(ellipse at 45% 0,#122c36,transparent 26%),#060c16;color:#dae5f0;margin:30px auto 80px;width:93%;max-width:1040px;font:15px system-ui}
+header,.controls,nav{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:18px}
+h1,h2{font-family:var(--serif);letter-spacing:.1em;color:var(--paper)}
+h1{font-size:clamp(19px,3vw,29px);margin:4px 0}h2{font-size:18px;margin:38px 0 16px}
+small{color:var(--gold);letter-spacing:.3em;font:11px Georgia,serif}
+a{color:var(--paper);text-decoration:none}
+button,header a{color:inherit;font:inherit;background:#0d1926;border:1px solid #314050;padding:9px 14px;cursor:pointer}
+button:hover,button:focus-visible,button[aria-pressed=true],a:hover{border-color:var(--gold);color:var(--gold)}
+canvas,#still{outline:1px solid #85775c;width:100%;display:block}
+.controls{margin:15px 0;flex-wrap:wrap}input{accent-color:#cfa960;flex:1;min-width:85px;cursor:pointer}
+nav button{flex:1;position:relative;aspect-ratio:16/9;overflow:hidden;display:grid;place-items:end center;padding:0 0 9px;color:white;background-position:center top;background-size:100% 200%;text-shadow:0 1px 4px #000}
+nav button:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 25%,#060a15eb)}
+nav span{position:relative}
+nav button:nth-child(-n+2){background-image:url(assets/nocturne/moonfall.webp)}
+nav button:nth-child(n+3){background-image:url(assets/nocturne/vespers.webp)}
+nav button:nth-child(n+5){background-image:url(assets/nocturne/eclipse.webp)}
+nav button:nth-child(n+7){background-image:url(assets/nocturne/cistern.webp)}
+nav button:nth-child(even){background-position:center bottom}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--gold)}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.plates a{display:grid;align-items:center;background:radial-gradient(ellipse,#283448,#0b1423);padding:18px 4%;border:1px solid var(--line)}
+.plates img{width:100%;height:auto;display:block}
+.plates a:first-child{grid-row:span 2}
+.plates a:last-child{grid-column:1/-1}
+.plates a:hover{border-color:var(--gold)}
+.row{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;color:#a3b0ca;font-size:14px;margin-bottom:14px}
+.row img{width:100%;max-width:112px;display:block;margin:auto}
+#audio,#resonance{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:920px){nav{display:grid;grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){nav{display:grid;grid-template-columns:repeat(3,1fr)}.plates{display:block}.plates a{margin:10px 0}button,header a{font-size:13px;padding:8px}input{flex-basis:100%}header small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><small>ABYSSAL ECHOES　 /　 ARTBOOK</small><h1>深渊回响 · 素材图鉴</h1></div>
+  <a href="adventure.html">开始冒险 →</a>
+</header>
+<img id="still" src="docs/nocturne.webp" alt="断誓之夜 · 八幕场景预览">
+<section id="demo" hidden>
+  <canvas width="1536" height="864"></canvas>
+  <div class="controls">
+    <button id="motion">播放</button>
+    <button data-weapon="blade">稀有 · 快刀</button>
+    <button data-weapon="great">史诗 · 重剑</button>
+    <button data-weapon="spear">传说 · 长枪</button>
+    <input type="range" min="0" id="scrub" aria-label="预览动作帧">
+  </div>
+  <nav aria-label="切换场景">
+    <button data-room="0"><span>教会外墙</span></button>
+    <button data-room="1"><span>无名墓园</span></button>
+    <button data-room="2"><span>破碎回廊</span></button>
+    <button data-room="3"><span>祈祷高塔</span></button>
+    <button data-room="4"><span>悬钟桥</span></button>
+    <button data-room="5"><span>断誓大厅</span></button>
+    <button data-room="6"><span>沉钟水窖</span></button>
+    <button data-room="7"><span>白烬书库</span></button>
+  </nav>
+</section>
+<h2>01　角色与场景图集</h2>
+<div class="plates">
+  <a href="assets/nocturne/hunter.webp"><img src="assets/nocturne/hunter.webp" alt="猎人立绘"></a>
+  <a href="assets/nocturne/foes.webp"><img src="assets/nocturne/foes.webp" alt="守墓重卫、凝视者与断誓骑士"></a>
+  <a href="assets/nocturne/gates.webp"><img src="assets/nocturne/gates.webp" alt="通道、铜钥门与翼印门"></a>
+  <a href="assets/nocturne/relics.webp"><img src="assets/nocturne/relics.webp" alt="魂灯、绞盘、墓碑与提灯"></a>
+  <a href="assets/nocturne/chimes.webp"><img src="assets/nocturne/chimes.webp" alt="沉钟、抄本、翼门与烛台"></a>
+  <a href="assets/nocturne/stone.webp"><img src="assets/nocturne/stone.webp" alt="遗迹、圣堂与熔火石台"></a>
+</div>
+<h2>02　训练场 · 动作与特效</h2><div id="actors"></div>
+<h2>03　训练场 · 武器品级</h2><div id="gear"></div>
+<h2>04　潮汐回响 · 铜钟与声景</h2><div id="resonance"></div>
+<h2>05　基础音效试听</h2><div id="audio"></div>
+<script>
+if(location.protocol!=='file:')import('./src/adventure/showcase.mjs').catch(console.warn)
+const samples=['low','mid','high','wrong','archive','winch','ward','knife','claymore','lance','water','paper','choir']
+const labels=['低钟 D','中钟 F','高钟 A','失谐','回声抄本','绞盘落锁','庇护破碎','快刀破风','重剑斩落','长枪突刺','水窖滴水','书库纸页','圣堂合唱']
+let playing
+for(const [i,id] of samples.entries()){
+  const b=document.createElement('button')
+  b.textContent='▷ '+labels[i]
+  b.onclick=()=>{
+    if(playing){playing.audio.pause();playing.button.setAttribute('aria-pressed','false')}
+    if(playing?.button===b){playing=null;return}
+    const audio=new Audio('assets/resonance/'+id+'.wav')
+    playing={audio,button:b}
+    b.setAttribute('aria-pressed','true')
+    audio.volume=.55
+    audio.onended=()=>{if(playing?.audio===audio){b.setAttribute('aria-pressed','false');playing=null}}
+    audio.play().catch(audio.onended)
+  }
+  document.querySelector('#resonance').append(b)
+}
+
+function row(target,keys,names){
+ document.getElementById(target).insertAdjacentHTML('beforeend','<div class="row">'+keys.map((key,i)=>'<div><img src="assets/'+key+'.svg" alt="'+key+'">'+(names[i]||'')+'</div>').join('')+'</div>')
+}
+for(const who of ['hero','shade'])row('actors',['idle','run1','run2','strike','hurt'].map(p=>who+'_'+p),['待机','跑步 A','跑步 B','攻击','受击'])
+row('actors',['slash','hit','gate'],['斩击','命中','传送门'])
+row('actors',['knight','warning','parry','gaze'],['红光骑士','枪反预警','反制成功','窥视'])
+for(const w of ['blade','great','pistol','scatter'])row('gear',['common','fine','rare','epic','legend'].map(t=>w+'_'+t),w==='blade'?['普通','精良','稀有','史诗','传说']:[])
+for(const [id,label] of Object.entries({warning:'枪反预警',parry:'枪反成功',pistol:'忏悔者',scatter:'鲸腹',execute:'处决',peek:'窥视',witness:'见证',swing:'挥砍',hit:'命中',hurt:'受伤',dash:'冲刺',pickup:'拾取',reward:'奖励',click:'确认',defeat:'倒下',portal:'传送'})){
+ const b=document.createElement('button');b.textContent='▷ '+label;b.onclick=()=>new Audio('assets/'+id+'.wav').play();document.querySelector('#audio').append(b)
+}
+</script></body></html>

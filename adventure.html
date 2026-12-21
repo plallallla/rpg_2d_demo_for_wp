@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>深渊回响 · 断誓之夜</title>
+  <link rel="stylesheet" href="nocturne.css">
+  <link rel="preload" as="image" href="assets/nocturne/moonfall.webp">
+</head>
+<body>
+<main>
+  <header>
+    <svg class="mark" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 1 27 21 22 49 17 21Z M12 14 4 8 10 24 22 33 34 24 40 8 32 14 M3 29 22 39 41 29"/><circle cx="22" cy="22" r="12"/></svg>
+    <h1>深渊回响</h1><small>ABYSSAL ECHOES</small>
+    <nav>
+      <a href="index.html">决斗训练 ↗</a>
+      <button id="sound" title="切换声音 (M)" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="wave" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="silent" d="M16 9L22 15M22 9L16 15"/></svg></button>
+      <button id="expand" title="切换全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M9 4H4V9M15 4H20V9M20 15V20H15M4 15V20H9"/></svg></button>
+    </nav>
+  </header>
+  <section id="stage">
+    <canvas width="960" height="540" aria-label="断誓之夜冒险场景"></canvas>
+    <div id="menu" class="intro">
+      <div id="panel">
+        <div class="kicker"><i></i><span id="chapter">CHAPTER　I</span><i></i></div>
+        <h2>断誓之夜</h2>
+        <p id="note">穿过教会外墙，寻找失落的钟声。</p>
+        <button id="play" disabled>载入中</button>
+      </div>
+    </div>
+  </section>
+  <div id="route" hidden aria-live="polite"></div>
+  <footer>
+    <span><kbd>A</kbd><kbd>D</kbd>移动</span><span><kbd>空格</kbd>跳跃</span><span><kbd>Shift</kbd>冲刺</span>
+    <span><kbd>J / 左键</kbd>轻击</span><span><kbd>K / 右键</kbd>蓄力</span><span><kbd>Q</kbd>枪反</span>
+    <span><kbd>E / 123</kbd>换武器</span><span><kbd>F</kbd>交互</span><span><kbd>Esc</kbd>暂停</span>
+  </footer>
+  <div class="extras"><span>Tab　地图　　P　标记　　H　判定框　　R　重试　　M　声音</span><a href="preview.html">素材图鉴 →</a></div>
+</main>
+<script type="module" src="src/adventure/main.mjs"></script>
+</body></html>

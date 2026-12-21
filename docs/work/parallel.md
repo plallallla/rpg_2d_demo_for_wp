@@ -1,0 +1,6 @@
+# 训练场 B 并行合同
+读取 docs/v1.md、data/demo-v1.json、现有 src/sim/world.mjs、motion.mjs。只写自己负责的新文件，不动既有文件，不运行命令。保留配装。Node test 用 .mjs。中文简短回复。按以下合同优先：
+- 世界 w.tick 已有，step 每步先 planKnight(w,c,events)，再 prepareHero(w,input,c,events) 返回传给 stepMotion 的 Input（不得替换移动物理），然后 resolveCombat(w,c,events)，最后 tick++。输入 light=4 heavy=8。每个模块导出 initCombat(w,c) 或 initKnight(w,c)，由装配者在 createWorld 时依次调用 initKnight 再 initCombat。
+- w.knight={x,y,hp,facing,action,...}，w.hero 现成。双方 action={kind,start,moveId,id,hitIds:new Set()}，kind 为 idle,attack,charge,hurt,dead，attack 表示含前摇和后摇。moveId 对应配置。id 由各自模块自增。ai 独占骑士动作和移动，combat 读取其攻击与 hitIds、负责双方扣血、终局 w.result='won'或'lost'、w.lastDamageMove。冲刺无敌用现有 h.invulnerableUntil。无需枪与处决。
+- events.push({type,tick:w.tick,...})。事件 Telegraph{moveId}, BladeActive{source:'hero'|'knight',moveId}, Hit{target:'hero'|'knight'}, Ended{result}, Dash。位置取 w。AI 发敌方 Telegraph 和 BladeActive，近战模块发其余（Dash 已有）。
+- 表现层导出 src/view/battle.js 的 createBattle(assets) 返回 {unlock(),consume(events,w),draw(ctx,w),mute(bool),reset()}。assets.config, images, manifest 如现有，装配者负责加载 knight,slash,hit,warning 图片。音频由 battle.js 自行从 manifest.sounds 预加载。draw 在现有 canvas.draw 最后被调用，坐标已为960x540，画骑士、预警、特效、双方血条（y=70左右，不遮顶部），不画主角和菜单。主角姿势、输入、结算菜单、world接线由后续装配。

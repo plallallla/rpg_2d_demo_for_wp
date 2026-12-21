@@ -1,0 +1,22 @@
+{
+  "defaults": {
+    "move": "cleave", "age": 27, "distance": 86, "facing": true,
+    "overlapY": true, "ammo": 3, "madness": 25
+  },
+  "cases": [
+    { "name": "last early tick", "input": {"age":26}, "expect": ["early",2,31,22] },
+    { "name": "first valid tick", "input": {}, "expect": ["parry",2,26,0] },
+    { "name": "last valid tick", "input": {"age":35}, "expect": ["parry",2,26,0] },
+    { "name": "first damage tick", "input": {"age":36}, "expect": ["late",2,31,22] },
+    { "name": "last active tick", "input": {"age":41}, "expect": ["late",2,31,22] },
+    { "name": "recovery", "input": {"age":42}, "expect": ["shot",2,27,14] },
+    { "name": "unparryable", "input": {"move":"shove"}, "expect": ["blocked",2,31,22] },
+    { "name": "no ammo", "input": {"ammo":0}, "expect": ["empty",0,25,0] },
+    { "name": "exact reach", "input": {"distance":100}, "expect": ["parry",2,26,0] },
+    { "name": "outside counter", "input": {"distance":101}, "expect": ["shot",2,27,14] },
+    { "name": "facing away", "input": {"facing":false}, "expect": ["miss",2,27,14] },
+    { "name": "jumped over", "input": {"overlapY":false}, "expect": ["miss",2,27,14] },
+    { "name": "outside pistol", "input": {"distance":221}, "expect": ["miss",2,27,14] },
+    { "name": "cap counter", "input": {"age":12,"madness":97}, "expect": ["early",2,100,22] }
+  ]
+}

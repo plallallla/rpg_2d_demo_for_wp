@@ -1,0 +1,627 @@
+{
+  "colors": {
+    "common": "#D6DFE9",
+    "fine": "#51EDA2",
+    "rare": "#52BBFF",
+    "epic": "#C68AFF",
+    "legend": "#FFB842"
+  },
+  "images": {
+    "hero_idle": {
+      "src": "assets/hero_idle.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        69,
+        46
+      ]
+    },
+    "hero_run1": {
+      "src": "assets/hero_run1.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        69,
+        46
+      ]
+    },
+    "hero_run2": {
+      "src": "assets/hero_run2.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        69,
+        46
+      ]
+    },
+    "hero_strike": {
+      "src": "assets/hero_strike.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        82,
+        46
+      ]
+    },
+    "hero_hurt": {
+      "src": "assets/hero_hurt.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        69,
+        46
+      ]
+    },
+    "shade_idle": {
+      "src": "assets/shade_idle.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        69,
+        46
+      ]
+    },
+    "shade_run1": {
+      "src": "assets/shade_run1.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        69,
+        46
+      ]
+    },
+    "shade_run2": {
+      "src": "assets/shade_run2.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        69,
+        46
+      ]
+    },
+    "shade_strike": {
+      "src": "assets/shade_strike.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        82,
+        46
+      ]
+    },
+    "shade_hurt": {
+      "src": "assets/shade_hurt.svg",
+      "size": [
+        96,
+        96
+      ],
+      "feet": [
+        48,
+        89
+      ],
+      "hand": [
+        69,
+        46
+      ]
+    },
+    "sword_common": {
+      "src": "assets/sword_common.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "spear_common": {
+      "src": "assets/spear_common.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "axe_common": {
+      "src": "assets/axe_common.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "sword_fine": {
+      "src": "assets/sword_fine.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "spear_fine": {
+      "src": "assets/spear_fine.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "axe_fine": {
+      "src": "assets/axe_fine.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "sword_rare": {
+      "src": "assets/sword_rare.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "spear_rare": {
+      "src": "assets/spear_rare.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "axe_rare": {
+      "src": "assets/axe_rare.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "sword_epic": {
+      "src": "assets/sword_epic.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "spear_epic": {
+      "src": "assets/spear_epic.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "axe_epic": {
+      "src": "assets/axe_epic.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "sword_legend": {
+      "src": "assets/sword_legend.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "spear_legend": {
+      "src": "assets/spear_legend.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "axe_legend": {
+      "src": "assets/axe_legend.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "slash": {
+      "src": "assets/slash.svg",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "hit": {
+      "src": "assets/hit.svg",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "gate": {
+      "src": "assets/gate.svg",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "abyss": {
+      "src": "assets/abyss.svg",
+      "size": [
+        960,
+        540
+      ]
+    },
+    "blade_common": {
+      "src": "assets/blade_common.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "great_common": {
+      "src": "assets/great_common.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "pistol_common": {
+      "src": "assets/pistol_common.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "scatter_common": {
+      "src": "assets/scatter_common.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "blade_fine": {
+      "src": "assets/blade_fine.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "great_fine": {
+      "src": "assets/great_fine.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "pistol_fine": {
+      "src": "assets/pistol_fine.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "scatter_fine": {
+      "src": "assets/scatter_fine.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "blade_rare": {
+      "src": "assets/blade_rare.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "great_rare": {
+      "src": "assets/great_rare.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "pistol_rare": {
+      "src": "assets/pistol_rare.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "scatter_rare": {
+      "src": "assets/scatter_rare.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "blade_epic": {
+      "src": "assets/blade_epic.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "great_epic": {
+      "src": "assets/great_epic.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "pistol_epic": {
+      "src": "assets/pistol_epic.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "scatter_epic": {
+      "src": "assets/scatter_epic.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "blade_legend": {
+      "src": "assets/blade_legend.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "great_legend": {
+      "src": "assets/great_legend.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "pistol_legend": {
+      "src": "assets/pistol_legend.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "scatter_legend": {
+      "src": "assets/scatter_legend.svg",
+      "size": [
+        96,
+        96
+      ],
+      "pivot": [
+        16,
+        48
+      ]
+    },
+    "warning": {
+      "src": "assets/warning.svg",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "parry": {
+      "src": "assets/parry.svg",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "gaze": {
+      "src": "assets/gaze.svg",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "knight": {
+      "src": "assets/knight.svg",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "church": {
+      "src": "assets/church.svg",
+      "size": [
+        960,
+        540
+      ]
+    }
+  },
+  "sounds": {
+    "warning": "assets/warning.wav",
+    "parry": "assets/parry.wav",
+    "pistol": "assets/pistol.wav",
+    "scatter": "assets/scatter.wav",
+    "execute": "assets/execute.wav",
+    "peek": "assets/peek.wav",
+    "witness": "assets/witness.wav",
+    "swing": "assets/swing.wav",
+    "hit": "assets/hit.wav",
+    "hurt": "assets/hurt.wav",
+    "dash": "assets/dash.wav",
+    "pickup": "assets/pickup.wav",
+    "reward": "assets/reward.wav",
+    "click": "assets/click.wav",
+    "defeat": "assets/defeat.wav",
+    "portal": "assets/portal.wav"
+  }
+}

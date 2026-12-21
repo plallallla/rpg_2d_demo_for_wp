@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "tickHz": 60,
+  "maxCatchUpTicks": 5,
+  "room": {
+    "id": "R06_training",
+    "size": [960, 540],
+    "background": "church",
+    "floorY": 450,
+    "oneWay": [
+      { "left": 32, "right": 198, "y": 324 },
+      { "left": 762, "right": 928, "y": 324 }
+    ],
+    "playerFeet": [260, 450],
+    "knightFeet": [680, 450]
+  },
+  "build": {
+    "capacity": 32,
+    "baseWeight": 3,
+    "slots": {
+      "hat": "帽子",
+      "coat": "衣服",
+      "pants": "裤子",
+      "shoes": "鞋子",
+      "socks": "袜子",
+      "gloves": "手套",
+      "neck": "项链",
+      "ringL": "左戒指",
+      "ringR": "右戒指",
+      "earL": "左耳环",
+      "earR": "右耳环",
+      "nose": "鼻环",
+      "tongue": "舌钉",
+      "nails": "指甲油"
+    },
+    "surfaces": {
+      "stone": ["石板", 1],
+      "wood": ["木板", 0.78],
+      "ice": ["冰面", 0.3]
+    },
+    "stats": {
+      "speed": "极速",
+      "air": "空中控制",
+      "drive": "起步",
+      "brake": "制动",
+      "turn": "转向",
+      "capacity": "负重上限",
+      "stone": "石板抓地",
+      "wood": "木板抓地",
+      "ice": "冰面抓地"
+    },
+    "items": {
+      "hood": ["hat", "巡夜兜帽", 1, {"air": 6}],
+      "helm": ["hat", "铸铁盔", 5, {"capacity": 2}],
+      "cloak": ["coat", "羽披风", 2, {"air": 10}],
+      "jacket": ["coat", "猎人皮衣", 6, {"drive": 6}],
+      "plate": ["coat", "钟楼板甲", 16, {"capacity": 3}],
+      "linen": ["pants", "亚麻长裤", 2, {"speed": 4}],
+      "guard": ["pants", "铁鳞护腿", 8, {"brake": 12}],
+      "boots": ["shoes", "皮靴", 2, {"stone": 5}],
+      "spikes": ["shoes", "冰爪靴", 4, {"stone": -12, "ice": 170, "wood": -10}],
+      "rubber": ["shoes", "软胶底鞋", 2, {"stone": 22, "wood": 32, "ice": 10}],
+      "felt": ["socks", "毡袜", 0.3, {"brake": 6}],
+      "grip": ["gloves", "攀绳手套", 1, {"capacity": 3}],
+      "bead": ["neck", "风铃项链", 0.5, {"air": 12}],
+      "swift": ["ring", "疾行戒", 0.1, {"speed": 5}],
+      "anchor": ["ring", "锚戒", 0.3, {"brake": 15}],
+      "star": ["ear", "星坠", 0.1, {"air": 7}],
+      "moon": ["ear", "新月", 0.1, {"turn": 8}],
+      "loop": ["nose", "银环", 0.1, {"turn": 10}],
+      "stud": ["tongue", "烬钉", 0.1, {"drive": 8}],
+      "blue": ["nails", "潮蓝", 0, {"ice": 30}],
+      "gold": ["nails", "鎏金", 0, {"capacity": 2}]
+    },
+    "presets": {
+      "游隼": {"hat": "hood", "coat": "cloak", "pants": "linen", "shoes": "rubber", "ringL": "swift", "neck": "bead"},
+      "猎人": {"coat": "jacket", "pants": "linen", "shoes": "boots", "socks": "felt"},
+      "铁卫": {"hat": "helm", "coat": "plate", "pants": "guard", "shoes": "spikes", "gloves": "grip", "ringR": "anchor"}
+    }
+  },
+  "player": {
+    "maxHp": 100, "body": [32, 76],
+    "speed": 300, "accel": 2450, "brake": 3050, "turn": 4300, "airAccel": 1650, "airDrag": 470,
+    "jumpSpeed": 975, "gravity": 2250, "jumpCutSpeed": 420,
+    "bufferTicks": 7, "coyoteTicks": 7,
+    "dash": { "distance": 112, "ticks": 8, "cooldownTicks": 27, "invulnerableTicks": 5 },
+    "hurtTicks": 12, "invulnerableTicks": 39
+  },
+  "blade": {
+    "image": "blade_fine",
+    "chain": [
+      { "id": "light1", "windup": 5, "active": 4, "recovery": 10, "reach": 92, "damage": 8 },
+      { "id": "light2", "windup": 5, "active": 4, "recovery": 10, "reach": 96, "damage": 10 },
+      { "id": "light3", "windup": 7, "active": 5, "recovery": 13, "reach": 106, "damage": 14 }
+    ],
+    "chargeMaxTicks": 36,
+    "heavy": { "id": "heavy", "windup": 10, "active": 5, "recovery": 16, "reach": 108, "damage": 16, "chargedDamage": 30 },
+    "hitsPerRound": 3, "finisherBonusRounds": 1
+  },
+  "pistol": {
+    "image": "pistol_rare", "capacity": 6, "startAmmo": 3,
+    "reach": 220, "damage": 3, "recoveryTicks": 14, "failureTicks": 22,
+    "parryReach": 100, "hitStopTicks": 4
+  },
+  "knight": {
+    "image": "knight", "feet": [48, 90], "body": [40, 82],
+    "maxHp": 120, "speed": 105, "wakeDistance": 320,
+    "attackDistance": 86, "firstDelayTicks": 36,
+    "pattern": ["cleave", "cleave", "shove"],
+    "moves": [
+      { "id": "cleave", "windup": 36, "active": 6, "recovery": 54, "reach": 108, "damage": 18, "parryTicks": 9, "anticipateTicks": 18 },
+      { "id": "shove", "windup": 42, "active": 8, "recovery": 48, "reach": 98, "damage": 14, "parryTicks": 0, "anticipateTicks": 24 }
+    ]
+  },
+  "execute": {
+    "reach": 100, "windowTicks": 54, "durationTicks": 39,
+    "damage": 65, "healPercent": 4, "rounds": 2
+  },
+  "madness": {
+    "initial": 25, "cap": 100,
+    "shot": 2, "failedParry": 6, "parry": 1, "eliteExecute": -15
+  },
+  "presentation": {
+    "hero": ["hero_idle", "hero_run1", "hero_run2", "hero_strike", "hero_hurt"],
+    "effects": ["slash", "hit", "warning", "parry"],
+    "sounds": ["swing", "hit", "hurt", "dash", "pistol", "warning", "parry", "execute", "defeat", "reward"]
+  }
+}
