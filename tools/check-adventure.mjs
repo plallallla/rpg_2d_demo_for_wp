@@ -5,6 +5,7 @@ import {readFileSync,readdirSync,statSync} from 'node:fs'
 import {resolve,relative,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {rooms,enemies,progress,travel,reward,gates,platforms,bells,lectern,shrine} from '../src/adventure/route.mjs'
+import {DEFAULT_ROOMS,validateRooms} from '../src/adventure/room-format.mjs'
 import {lore} from '../src/adventure/lore.mjs'
 import {sheets,backgrounds} from '../src/adventure/art.mjs'
 import {soundNames,soundURL} from '../src/adventure/soundbank.mjs'
@@ -30,6 +31,10 @@ const pages=readdirSync(root).filter(p=>p.endsWith('.html'))
 for(const name of pages)asset(resolve(root,name))
 for(const sheet of sheets)asset(resolve(root,'assets/nocturne/'+sheet+'.webp'))
 for(const id of Object.keys(soundNames))asset(fileURLToPath(soundURL(id)))
+// 关卡数据外置：编辑器导出的 data/rooms.json 必须与内置字面量一致，且自身合法
+const level=JSON.parse(readFileSync(resolve(root,'data/rooms.json'),'utf8'))
+assert.deepEqual(level,DEFAULT_ROOMS,'data/rooms.json differs from DEFAULT_ROOMS')
+assert.deepEqual(validateRooms(level),[],'data/rooms.json failed validation')
 assert.equal(rooms.length,lore.length)
 assert.equal(rooms.length,enemies.length)
 assert.equal(rooms.length,backgrounds.length*2)

@@ -1,0 +1,561 @@
+{
+  "version": 1,
+  "bounds": {
+    "width": 960,
+    "height": 540,
+    "ground": 450,
+    "minY": 80
+  },
+  "foes": {
+    "hound": {
+      "name": "灰烬猎犬",
+      "trueName": "噬钟犬 · 瓦尔",
+      "weakness": "扑空后的后摇，背甲全开",
+      "inscription": "坟土之下，它咬住的第一口是钟绳。"
+    },
+    "guard": {
+      "name": "守墓重卫",
+      "trueName": "守墓人 · 欧列格",
+      "weakness": "收招与背身是唯一破绽",
+      "inscription": "他守的不是墓，是第十一份誓约。"
+    },
+    "seer": {
+      "name": "凝视者",
+      "trueName": "空瞳 · 塞拉菲",
+      "weakness": "蓄光时本体无防",
+      "inscription": "她的眼睛留在钟里，人只是回声。"
+    },
+    "boss": {
+      "name": "断誓骑士",
+      "trueName": "断誓骑士 · 埃德蒙",
+      "weakness": "收招、背身，蓄力可破甲",
+      "inscription": "他斩断的誓言，仍握在另一只手里。"
+    }
+  },
+  "rooms": [
+    {
+      "name": "教会外墙",
+      "enemy": null,
+      "platforms": [
+        {
+          "left": 365,
+          "right": 595,
+          "y": 196
+        }
+      ],
+      "hidden": [
+        {
+          "left": 250,
+          "right": 350,
+          "y": 290
+        }
+      ],
+      "hiddenProp": {
+        "kind": "sedative"
+      },
+      "gates": [
+        {
+          "x": 80,
+          "to": 1,
+          "label": "墓园"
+        },
+        {
+          "x": 880,
+          "to": 2,
+          "label": "回廊",
+          "locks": [
+            {
+              "flag": "key",
+              "text": "缺少墓园铜钥"
+            }
+          ]
+        },
+        {
+          "x": 480,
+          "y": 196,
+          "to": "lever",
+          "set": "bridge",
+          "label": {
+            "default": "放下吊桥",
+            "done": "吊桥已降",
+            "when": "bridge"
+          },
+          "locks": [
+            {
+              "flag": "wing",
+              "text": "需要翼印"
+            }
+          ]
+        },
+        {
+          "x": 695,
+          "to": 4,
+          "label": "钟桥捷径",
+          "showIf": "shortcut"
+        }
+      ],
+      "goal": [
+        {
+          "when": {
+            "not": "key"
+          },
+          "text": "向左进入墓园，寻找铜钥"
+        },
+        {
+          "when": {
+            "not": "wing"
+          },
+          "text": "向右前往高塔"
+        },
+        {
+          "when": {
+            "not": "bridge"
+          },
+          "text": "在中间连续长跳两次，上台启动绞盘"
+        },
+        {
+          "when": {
+            "flag": "shortcut"
+          },
+          "text": "走右侧捷径前往钟桥"
+        },
+        {
+          "text": "向右回到回廊"
+        }
+      ]
+    },
+    {
+      "name": "无名墓园",
+      "enemy": "hound",
+      "platforms": [
+        {
+          "left": 37,
+          "right": 201,
+          "y": 325
+        },
+        {
+          "left": 684,
+          "right": 812,
+          "y": 288
+        }
+      ],
+      "hidden": [
+        {
+          "left": 540,
+          "right": 640,
+          "y": 270
+        }
+      ],
+      "hiddenProp": {
+        "kind": "inscription",
+        "foe": "hound"
+      },
+      "shrine": 0,
+      "reward": "key",
+      "gates": [
+        {
+          "x": 880,
+          "to": 0,
+          "label": "返回外墙"
+        },
+        {
+          "x": 80,
+          "to": 6,
+          "label": "沉钟水窖",
+          "locks": [
+            {
+              "flag": "key",
+              "text": "缺少墓园铜钥"
+            }
+          ]
+        }
+      ],
+      "goal": [
+        {
+          "when": {
+            "not": "key"
+          },
+          "text": "击败猎犬，取铜钥"
+        },
+        {
+          "text": "铜钥入手 · 左探水窖，右返外墙"
+        }
+      ]
+    },
+    {
+      "name": "破碎回廊",
+      "enemy": "guard",
+      "platforms": [
+        {
+          "left": 365,
+          "right": 595,
+          "y": 196
+        }
+      ],
+      "hidden": [
+        {
+          "left": 200,
+          "right": 320,
+          "y": 150
+        }
+      ],
+      "hiddenProp": {
+        "kind": "inscription",
+        "foe": "guard"
+      },
+      "gates": [
+        {
+          "x": 80,
+          "to": 0,
+          "label": "外墙"
+        },
+        {
+          "x": 880,
+          "to": 3,
+          "label": "高塔"
+        },
+        {
+          "x": 480,
+          "y": 196,
+          "to": 4,
+          "label": "悬钟桥",
+          "locks": [
+            {
+              "flag": "wing",
+              "text": "需要翼印"
+            }
+          ]
+        }
+      ],
+      "goal": [
+        {
+          "when": {
+            "not": "key"
+          },
+          "text": "向左进入墓园，寻找铜钥"
+        },
+        {
+          "when": {
+            "not": "wing"
+          },
+          "text": "向右前往高塔"
+        },
+        {
+          "text": "在中央二段跳，登上钟桥入口"
+        }
+      ]
+    },
+    {
+      "name": "祈祷高塔",
+      "enemy": "seer",
+      "platforms": [
+        {
+          "left": 145,
+          "right": 319,
+          "y": 308
+        },
+        {
+          "left": 656,
+          "right": 848,
+          "y": 202
+        }
+      ],
+      "hidden": [
+        {
+          "left": 540,
+          "right": 620,
+          "y": 160
+        }
+      ],
+      "hiddenProp": {
+        "kind": "sedative"
+      },
+      "shrine": 1,
+      "reward": "wing",
+      "gates": [
+        {
+          "x": 80,
+          "to": 2,
+          "label": "返回回廊"
+        },
+        {
+          "x": 880,
+          "to": 7,
+          "label": "书库捷径",
+          "locks": [
+            {
+              "flag": "archive",
+              "text": "从书库另一侧开启"
+            }
+          ]
+        }
+      ],
+      "goal": [
+        {
+          "when": {
+            "not": "key"
+          },
+          "text": "向左进入墓园，寻找铜钥"
+        },
+        {
+          "when": {
+            "not": "wing"
+          },
+          "text": "击败凝视者，获得翼印"
+        },
+        {
+          "text": "翼印 · 空中再按一次跳跃，向左返回"
+        }
+      ]
+    },
+    {
+      "name": "悬钟桥",
+      "enemy": null,
+      "platforms": [
+        {
+          "left": 220,
+          "right": 355,
+          "y": 313
+        },
+        {
+          "left": 605,
+          "right": 762,
+          "y": 230
+        }
+      ],
+      "hidden": [
+        {
+          "left": 400,
+          "right": 540,
+          "y": 180
+        }
+      ],
+      "hiddenProp": {
+        "kind": "inscription",
+        "foe": "seer"
+      },
+      "shrine": 1,
+      "gates": [
+        {
+          "x": 80,
+          "to": 2,
+          "label": "回廊"
+        },
+        {
+          "x": 405,
+          "to": 0,
+          "set": "shortcut",
+          "label": {
+            "default": "开启外墙捷径",
+            "done": "外墙捷径",
+            "when": "shortcut"
+          }
+        },
+        {
+          "x": 880,
+          "to": 5,
+          "label": "断誓大厅",
+          "locks": [
+            {
+              "flag": "bridge",
+              "text": "外墙绞盘未启动"
+            }
+          ]
+        }
+      ],
+      "goal": [
+        {
+          "when": {
+            "not": "key"
+          },
+          "text": "向左进入墓园，寻找铜钥"
+        },
+        {
+          "when": {
+            "not": "wing"
+          },
+          "text": "向右前往高塔"
+        },
+        {
+          "when": {
+            "flag": "bridge"
+          },
+          "text": "吊桥已降 · 向右迎战"
+        },
+        {
+          "text": "走中央捷径回外墙，上高台放下吊桥"
+        }
+      ]
+    },
+    {
+      "name": "断誓大厅",
+      "enemy": "boss",
+      "platforms": [
+        {
+          "left": 34,
+          "right": 184,
+          "y": 299
+        },
+        {
+          "left": 776,
+          "right": 926,
+          "y": 299
+        }
+      ],
+      "hidden": [],
+      "gates": [],
+      "goal": [
+        {
+          "text": "终战 · 击败断誓骑士"
+        }
+      ]
+    },
+    {
+      "name": "沉钟水窖",
+      "enemy": null,
+      "platforms": [
+        {
+          "left": 90,
+          "right": 310,
+          "y": 318
+        },
+        {
+          "left": 650,
+          "right": 870,
+          "y": 318
+        },
+        {
+          "left": 371,
+          "right": 589,
+          "y": 205
+        }
+      ],
+      "hidden": [
+        {
+          "left": 420,
+          "right": 540,
+          "y": 120
+        }
+      ],
+      "hiddenProp": {
+        "kind": "sedative"
+      },
+      "bells": [
+        {
+          "platform": 0,
+          "label": "低钟",
+          "sound": "low"
+        },
+        {
+          "platform": 1,
+          "label": "中钟",
+          "sound": "mid"
+        },
+        {
+          "platform": 2,
+          "label": "高钟",
+          "sound": "high"
+        }
+      ],
+      "gates": [
+        {
+          "x": 880,
+          "to": 1,
+          "label": "返回墓园"
+        },
+        {
+          "x": 80,
+          "to": 7,
+          "label": "白烬书库",
+          "locks": [
+            {
+              "bells": 3,
+              "text": "需敲响三钟"
+            },
+            {
+              "flag": "wing",
+              "text": "需要翼印"
+            }
+          ]
+        }
+      ],
+      "goal": [
+        {
+          "when": {
+            "bellsBelow": 3
+          },
+          "text": "低 → 中 → 高　·　敲钟 {bells}/3"
+        },
+        {
+          "when": {
+            "flag": "wing"
+          },
+          "text": "三钟齐鸣 · 向左进入书库"
+        },
+        {
+          "text": "三钟齐鸣 · 先回高塔取翼印"
+        }
+      ]
+    },
+    {
+      "name": "白烬书库",
+      "enemy": null,
+      "platforms": [
+        {
+          "left": 172,
+          "right": 362,
+          "y": 302
+        },
+        {
+          "left": 587,
+          "right": 823,
+          "y": 210
+        }
+      ],
+      "hidden": [
+        {
+          "left": 60,
+          "right": 160,
+          "y": 130
+        }
+      ],
+      "hiddenProp": {
+        "kind": "inscription",
+        "foe": "boss"
+      },
+      "lectern": {
+        "platform": 1,
+        "label": "取回声抄本"
+      },
+      "gates": [
+        {
+          "x": 80,
+          "to": 6,
+          "label": "沉钟水窖"
+        },
+        {
+          "x": 880,
+          "to": 3,
+          "label": "高塔捷径",
+          "locks": [
+            {
+              "flag": "archive",
+              "text": "先取回声抄本"
+            }
+          ]
+        }
+      ],
+      "goal": [
+        {
+          "when": {
+            "flag": "archive"
+          },
+          "text": "抄本归位 · 右侧捷径通往高塔"
+        },
+        {
+          "text": "二段跳上右台，取回声抄本"
+        }
+      ]
+    }
+  ]
+}

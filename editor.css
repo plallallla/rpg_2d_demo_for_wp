@@ -1,0 +1,55 @@
+:root{color-scheme:dark;
+  --bg:#0b0e14;--panel:#121722;--line:#232c3d;--ink:#dbe4ef;--dim:#8592a6;
+  --teal:#7fd6c0;--violet:#c58cff;--amber:#ffc46b;--red:#ff6b6b;--green:#8be28b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.5 "Noto Sans SC","PingFang SC","Hiragino Sans GB",system-ui,sans-serif}
+main{max-width:1560px;margin:0 auto;padding:18px 20px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:12px}
+header small{letter-spacing:.14em;color:var(--teal);font-size:11px}
+h1{font-size:22px;margin:2px 0 0}
+.lead{margin:0;max-width:820px;color:var(--dim);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+button,.file{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;
+  padding:6px 12px;font:inherit;cursor:pointer}
+button:hover,.file:hover{border-color:var(--teal);color:#fff}
+.file input{display:none}
+.note{color:var(--dim);font-size:12px;margin-left:auto}
+.frame{display:grid;grid-template-columns:220px minmax(0,1fr) 340px;gap:14px;margin-top:14px;align-items:start}
+nav,#inspector{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+nav h2,#inspector h2{font-size:12px;letter-spacing:.1em;color:var(--dim);margin:4px 0 8px;text-transform:uppercase}
+nav button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:7px 9px;border-radius:6px;background:transparent;border:1px solid transparent}
+nav button.on{background:#1b2534;border-color:var(--teal);color:#fff}
+nav button small{color:var(--dim);margin-right:6px}
+nav button em{color:var(--violet);font-style:normal;font-size:11px;float:right}
+.stage{min-width:0}
+canvas{display:block;width:100%;max-width:960px;background:#0d1119;border:1px solid var(--line);border-radius:8px;touch-action:none}
+.preview{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--dim)}
+.preview output{color:var(--amber);margin-left:auto;max-width:100%}
+.legend{color:var(--dim);font-size:12px;margin:6px 0 0}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.legend .p{background:var(--teal)}.legend .h{background:var(--violet)}
+.legend .a{background:var(--amber);height:9px;width:9px;border-radius:50%}
+.legend .g{background:var(--red);width:3px;height:11px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:11px;background:#161c28}
+#inspector{max-height:78vh;overflow:auto}
+#inspector section{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+#inspector section:first-of-type{border-top:0;margin-top:0;padding-top:0}
+#inspector h3{font-size:13px;margin:0 0 6px;color:var(--teal)}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:13px}
+.row>label{flex:0 0 76px;color:var(--dim)}
+.row input[type=number],.row input[type=text],.row select,.row textarea{flex:1;min-width:0;
+  background:#0d1119;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px 6px;font:inherit}
+.row textarea{resize:vertical;min-height:34px}
+.row .mini{flex:0 0 auto;padding:3px 8px}
+.cond{display:flex;gap:4px;flex:1;min-width:0}
+.cond select{flex:1;min-width:0;background:#0d1119;color:var(--ink);
+  border:1px solid var(--line);border-radius:5px;padding:4px 4px;font:inherit}
+.list{margin:0;padding-left:16px;color:var(--dim);font-size:12px}
+.hint{color:var(--dim);font-size:12px;margin:4px 0 8px}
+#issues{margin-top:14px}
+#issues ul{margin:6px 0 0;padding-left:18px}
+#issues li{color:var(--red);font-size:13px}
+#issues .ok{color:var(--green);font-size:13px}
+footer{margin-top:14px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:8px}
+@media (max-width:1280px){.frame{grid-template-columns:200px 1fr}#inspector{grid-column:1/-1;max-height:none}}
