@@ -51,6 +51,11 @@ const MOVES = {
   ],
 };
 
+// 手札与图鉴按索引取招式名与解锁阶段
+export const moveName = (type, index) => MOVES[type]?.[index]?.label ?? ('第' + (index + 1) + '招');
+export const moveVeil = (type, index) => MOVES[type]?.[index]?.veil ?? 0;
+export const moveCount = (type) => MOVES[type]?.length ?? 0;
+
 const mv = (e) => MOVES[e.type][e.move];
 const fx = (e) => (e.state === 'act' ? e.dir : e.facing);
 // 当前是生效期的第几 tick（从 1 起）

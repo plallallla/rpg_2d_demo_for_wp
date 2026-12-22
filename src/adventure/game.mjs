@@ -17,6 +17,9 @@ export function layout(w,c){
 }
 export function enter(c,p,room,weapon='blade',build){
   const w=createWorld(c,build)
+  // 外部构造的进度（手札、试炼）可能没有疯狂字段
+  p.madness??=0;p.curses??=[];p.sedatives??=0;p.truenames??=[];p.pickups??=[]
+  p.cursed??=p.curses.length>0
   if(!p.visited.includes(room))p.visited.push(room)
   w.hero.x=235
   w.knight=enemies[room]&&!p.cleared.includes(room)?createEnemy(enemies[room]):null

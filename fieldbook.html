@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>猎人手札 · 深渊回响</title>
+  <link rel="stylesheet" href="fieldbook.css">
+  <link rel="preload" as="image" href="assets/nocturne/moonfall.webp">
+</head>
+<body>
+  <a class="skip" href="#foes">跳到敌人动作研究</a>
+  <header class="bar">
+    <svg class="mark" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 1 27 21 22 49 17 21Z M12 14 4 8 10 24 22 33 34 24 40 8 32 14 M3 29 22 39 41 29"/><circle cx="22" cy="22" r="12"/></svg>
+    <h1>猎人手札</h1>
+    <small>HUNTER'S FIELD NOTES</small>
+    <nav>
+      <a href="adventure.html">进入冒险 →</a>
+      <a href="index.html">决斗训练 ↗</a>
+    </nav>
+  </header>
+
+  <p class="spoiler"><b>剧透警告</b>本页公开全部八个房间、锁与钥匙、敌人招式帧数和枪反窗口；它是独立浏览页，不读取、也不改写真实存档。</p>
+
+  <main>
+    <section class="panel" id="progress" aria-labelledby="h-progress">
+      <div class="head">
+        <p class="kicker">PROJECTION</p>
+        <h2 id="h-progress">进度模拟器</h2>
+        <p class="note">勾选手上已有的条件，下面的路线、可达房间与图鉴会立刻按真实 <code>gates()</code> 重算。</p>
+      </div>
+      <div class="flags" id="flags"></div>
+      <div class="bellrow">
+        <span class="lbl">沉钟</span>
+        <span class="stepper" id="bells"></span>
+        <span class="bellnames">低钟 → 中钟 → 高钟，顺序错则计数归零</span>
+      </div>
+      <div class="readgrid">
+        <div><span class="lbl">当前可达</span><b id="reachNow"></b></div>
+        <div><span class="lbl">执行机关后</span><b id="reachSoon"></b></div>
+        <div><span class="lbl">未解之锁</span><b id="locksNow"></b></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-route">
+      <div class="head">
+        <p class="kicker">TOPOLOGY</p>
+        <h2 id="h-route">关卡路线图</h2>
+        <p class="note">八间房的拓扑直接从 <code>gates()</code> 提取；实线可走，虚线被锁。点房间即可把它设为终点。</p>
+      </div>
+      <div class="mapbox"><div class="map" id="map"></div></div>
+      <ul class="legend">
+        <li><i class="sw reach"></i>可达</li>
+        <li><i class="sw soon"></i>执行机关后可达</li>
+        <li><i class="sw away"></i>不可达</li>
+        <li><i class="sw path"></i>当前路径</li>
+        <li><i class="sw blocked"></i>被锁的出口</li>
+      </ul>
+      <div class="pathbar">
+        <label>起点 <select id="fromSel"></select></label>
+        <label>终点 <select id="toSel"></select></label>
+        <button id="swap" type="button">交换</button>
+        <button id="walk" type="button">模拟走一遍</button>
+        <span id="pathState" class="pathstate" aria-live="polite"></span>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <div class="stageswrap">
+        <h3>各阶段解锁条件</h3>
+        <div class="stages" id="stages"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-rooms">
+      <div class="head">
+        <p class="kicker">ROOMS</p>
+        <h2 id="h-rooms">房间图鉴 · 平面图与层高</h2>
+        <p class="note">平面图用游戏同一套 <code>drawPlate()</code> 与 <code>drawTerrain()</code> 画出：门、魂灯、钟与抄本都在真实坐标上。</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="房间筛选"></div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section class="panel" id="foes" aria-labelledby="h-foes">
+      <div class="head">
+        <p class="kicker">FIELD RESEARCH</p>
+        <h2 id="h-foes">敌人动作研究</h2>
+        <p class="note">演示由真实 <code>enter()</code> + <code>stepRoom()</code> 逐帧模拟录制：招式帧长、金环窗口、伤害与硬直全部从录像里量出，没有一个数字是抄来的。</p>
+      </div>
+      <div class="tabs" id="foeTabs" role="tablist" aria-label="选择敌人"></div>
+      <div class="stagewrap"><canvas id="stage" width="960" height="540" aria-label="敌人动作演示画面"></canvas></div>
+      <div class="transport">
+        <button id="reset" type="button">回到开头</button>
+        <button id="prev" type="button">上一帧</button>
+        <button id="play" type="button" aria-pressed="false">播放</button>
+        <button id="next" type="button">下一帧</button>
+        <label>速度
+          <select id="speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+        <label>疯狂 <select id="madness"></select></label>
+        <label>脚本 <select id="script"></select></label>
+        <span class="scriptnote" id="scriptNote"></span>
+      </div>
+      <label class="scrubrow">逐帧
+        <input id="scrub" type="range" min="0" max="0" value="0" step="1">
+        <span id="frameRead"></span>
+      </label>
+      <div class="readout" id="readout" aria-live="off"></div>
+      <div class="timelinebox"><canvas id="timeline" height="120" aria-label="招式与枪反窗口时间轴"></canvas></div>
+      <div class="foegrid">
+        <div>
+          <h3>量出来的招式</h3>
+          <table class="data" id="moveTable"></table>
+          <h3>枪反窗口教学</h3>
+          <ul class="lesson" id="lesson"></ul>
+        </div>
+        <div>
+          <h3>本次录像</h3>
+          <table class="data" id="tally"></table>
+          <p class="fine" id="finePrint"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><b>键位</b>全部控件可用 Tab 聚焦、空格或回车操作；逐帧用方向键微调滑杆。</p>
+    <p><b>数据来源</b>route.mjs（门与平台）、lore.mjs（手札文案）、game.mjs + enemy.mjs + weapon.mjs（真实模拟）。</p>
+    <p><b>注意</b>演示用“全解锁”进度起手，敌人照常出现；站桩脚本会真实掉血甚至阵亡。</p>
+  </footer>
+  <script type="module" src="src/adventure/fieldbook.mjs"></script>
+</body>
+</html>

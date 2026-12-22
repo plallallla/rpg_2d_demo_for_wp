@@ -45,7 +45,7 @@ export function syncVeil(w,c){
 }
 
 export function gain(w,amount,reason,c){
-  const m=cfg(c),p=w.progress,from=p.madness
+  const m=cfg(c),p=w.progress,from=Number(p.madness)||0
   const to=Math.max(0,Math.min(m.cap,from+amount))
   if(to===from)return from
   const prev=stageIndex(from,c)
