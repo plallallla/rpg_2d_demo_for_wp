@@ -1,0 +1,250 @@
+{
+  "note": "装备数据表。slots / stats / items / presets 与 demo-v1.json 的 build 子对象同形，由 src/adventure/items.mjs 的 applyItems 装进 c.build；surfaces / capacity / baseWeight 仍沿用 demo-v1 的值。物品记录：[槽位族, 名称, 重量 kg, 加成{}]，价格与来源放在 economy.items。",
+  "slots": {
+    "hat": "帽子",
+    "mask": "面具",
+    "coat": "衣服",
+    "cape": "披风",
+    "belt": "腰带",
+    "pants": "裤子",
+    "shoes": "鞋子",
+    "socks": "袜子",
+    "gloves": "手套",
+    "neck": "项链",
+    "charm": "护符",
+    "ringL": "左戒指",
+    "ringR": "右戒指",
+    "earL": "左耳环",
+    "earR": "右耳环",
+    "nose": "鼻环",
+    "tongue": "舌钉",
+    "nails": "指甲油"
+  },
+  "stats": {
+    "speed": "极速",
+    "air": "空中控制",
+    "drive": "起步",
+    "brake": "制动",
+    "turn": "转向",
+    "capacity": "负重上限",
+    "stone": "石板抓地",
+    "wood": "木板抓地",
+    "ice": "冰面抓地"
+  },
+  "items": {
+    "band": ["hat", "束发带", 0.1, {}],
+    "hood": ["hat", "巡夜兜帽", 1, {"air": 6}],
+    "brim": ["hat", "宽檐呢帽", 1.2, {"speed": 4, "turn": 4}],
+    "helm": ["hat", "铸铁盔", 5, {"capacity": 4, "brake": 10, "air": -6}],
+
+    "plain": ["mask", "素面面具", 0.2, {}],
+    "raven": ["mask", "渡鸦面具", 0.6, {"air": 10, "turn": 6}],
+    "blind": ["mask", "蒙眼带", 0.1, {"drive": 10, "speed": 4}],
+    "ironmask": ["mask", "铁面", 2.5, {"capacity": 3, "brake": 12, "air": -8}],
+
+    "shift": ["coat", "亚麻衬衣", 0.4, {}],
+    "cloak": ["coat", "羽披风", 2, {"air": 10}],
+    "jacket": ["coat", "猎人皮衣", 6, {"drive": 8, "brake": 6}],
+    "plate": ["coat", "钟楼板甲", 16, {"capacity": 4, "brake": 14, "air": -10}],
+
+    "rag": ["cape", "破布斗篷", 0.3, {}],
+    "dusk": ["cape", "暮色披风", 1.5, {"air": 10, "speed": 3}],
+    "membrane": ["cape", "翼膜披风", 1, {"air": 16, "turn": 6, "drive": -4}],
+    "watch": ["cape", "守夜大氅", 3, {"capacity": 4, "brake": 10, "speed": -4}],
+
+    "rope": ["belt", "麻绳", 0.05, {}],
+    "leather": ["belt", "皮革腰带", 0.5, {"capacity": 4}],
+    "pouch": ["belt", "弹袋腰带", 0.8, {"drive": 6, "turn": 6}],
+    "links": ["belt", "锁链腰带", 2, {"capacity": 6, "brake": 8, "air": -6}],
+
+    "wrap": ["pants", "绑腿布", 0.3, {}],
+    "linen": ["pants", "亚麻长裤", 2, {"speed": 4}],
+    "slacks": ["pants", "灯芯绒裤", 1.5, {"turn": 6, "drive": 4}],
+    "guard": ["pants", "铁鳞护腿", 8, {"brake": 14, "capacity": 3, "speed": -4}],
+
+    "slip": ["shoes", "布底鞋", 0.3, {}],
+    "boots": ["shoes", "皮靴", 2, {"stone": 6, "wood": 4}],
+    "rubber": ["shoes", "软胶底鞋", 2, {"stone": 22, "wood": 32, "ice": 10}],
+    "spikes": ["shoes", "冰爪靴", 4, {"ice": 170, "stone": -12, "wood": -10}],
+    "greave": ["shoes", "铁履靴", 5, {"brake": 16, "stone": 14, "air": -8}],
+
+    "thin": ["socks", "薄纱袜", 0.05, {}],
+    "felt": ["socks", "毡袜", 0.3, {"brake": 6}],
+    "wool": ["socks", "厚毛袜", 0.5, {"wood": 12, "brake": 4}],
+    "chain": ["socks", "锁环袜", 1.2, {"capacity": 2, "brake": 8, "speed": -3}],
+
+    "thread": ["gloves", "线手套", 0.05, {}],
+    "grip": ["gloves", "攀绳手套", 1, {"capacity": 3}],
+    "tack": ["gloves", "防滑手套", 0.6, {"drive": 6, "turn": 6}],
+    "gauntlet": ["gloves", "铁护手", 2.5, {"brake": 14, "capacity": 3, "air": -6}],
+
+    "cord": ["neck", "皮绳", 0.05, {}],
+    "bead": ["neck", "风铃项链", 0.5, {"air": 12}],
+    "locket": ["neck", "灰烬坠盒", 0.8, {"speed": 5, "air": 6}],
+    "collar": ["neck", "钟骨颈环", 2, {"capacity": 4, "brake": 10, "turn": -6}],
+
+    "salt": ["charm", "盐袋", 0.1, {}],
+    "icon": ["charm", "圣像护符", 0.4, {"speed": 4, "air": 6}],
+    "tuning": ["charm", "音叉护符", 0.3, {"turn": 12}],
+    "relic": ["charm", "殉道指骨", 1.2, {"brake": 16, "capacity": 3, "speed": -5}],
+
+    "hoop": ["ring", "素圈戒", 0.05, {}],
+    "swift": ["ring", "疾行戒", 0.1, {"speed": 5}],
+    "hum": ["ring", "回响戒", 0.2, {"turn": 8, "air": 6}],
+    "anchor": ["ring", "锚戒", 0.3, {"brake": 15}],
+    "signet": ["ring", "誓印戒", 0.6, {"capacity": 3, "brake": 10, "speed": -4}],
+
+    "stub": ["ear", "素耳钉", 0.02, {}],
+    "star": ["ear", "星坠", 0.1, {"air": 9}],
+    "moon": ["ear", "新月", 0.1, {"turn": 8}],
+    "cross": ["ear", "十字架", 0.3, {"capacity": 1, "brake": 8}],
+    "bell": ["ear", "铃坠", 0.4, {"drive": 8, "turn": 6, "speed": -2}],
+
+    "bone": ["nose", "骨钉", 0.02, {}],
+    "loop": ["nose", "银环", 0.1, {"turn": 10}],
+    "septum": ["nose", "牛鼻环", 0.3, {"brake": 12, "turn": -4}],
+
+    "bar": ["tongue", "素舌钉", 0.02, {}],
+    "stud": ["tongue", "烬钉", 0.1, {"drive": 8}],
+    "fork": ["tongue", "蛇叉", 0.3, {"drive": 8, "speed": 6, "brake": -6}],
+
+    "clear": ["nails", "亮油", 0, {}],
+    "gold": ["nails", "鎏金", 0.02, {"capacity": 2}],
+    "blue": ["nails", "潮蓝", 0.02, {"ice": 30}],
+    "black": ["nails", "墨黑", 0.05, {"stone": 14, "wood": 14, "ice": -20}]
+  },
+  "presets": {
+    "游隼": {
+      "hat": "hood", "mask": "blind", "coat": "cloak", "cape": "membrane", "pants": "linen",
+      "shoes": "rubber", "neck": "bead", "ringL": "swift"
+    },
+    "猎人": {
+      "coat": "jacket", "belt": "leather", "pants": "linen", "shoes": "boots",
+      "socks": "felt", "gloves": "grip"
+    },
+    "铁卫": {
+      "hat": "helm", "mask": "ironmask", "coat": "plate", "belt": "links", "pants": "guard",
+      "shoes": "spikes", "socks": "wool", "gloves": "grip", "ringR": "anchor"
+    },
+    "冰面客": {
+      "hat": "band", "coat": "shift", "cape": "rag", "pants": "wrap", "shoes": "spikes",
+      "socks": "felt", "gloves": "thread", "nails": "blue"
+    },
+    "夜枭": {
+      "hat": "brim", "mask": "blind", "coat": "jacket", "belt": "pouch", "pants": "slacks", "shoes": "boots",
+      "gloves": "tack", "charm": "tuning", "nose": "loop", "tongue": "stud",
+      "earL": "moon", "earR": "moon"
+    },
+    "驮工": {
+      "hat": "helm", "mask": "ironmask", "coat": "plate", "cape": "watch", "belt": "links",
+      "pants": "guard", "gloves": "grip", "neck": "collar", "ringL": "signet", "ringR": "signet",
+      "nails": "gold"
+    },
+    "素身": {}
+  },
+  "economy": {
+    "currency": "余烬",
+    "start": 30,
+    "dropChance": 0.4,
+    "drops": {
+      "hound": {"min": 2, "max": 5},
+      "guard": {"min": 6, "max": 12},
+      "seer": {"min": 9, "max": 16},
+      "boss": {"min": 40, "max": 60}
+    },
+    "items": {
+      "band": {"cost": 4, "source": {"kind": "start"}},
+      "hood": {"cost": 14, "source": {"kind": "start"}},
+      "brim": {"cost": 20, "source": {"kind": "shop"}},
+      "helm": {"cost": 60, "source": {"kind": "shop"}},
+
+      "plain": {"cost": 4, "source": {"kind": "start"}},
+      "raven": {"cost": 26, "source": {"kind": "drop", "foe": "hound"}},
+      "blind": {"cost": 26, "source": {"kind": "drop", "foe": "seer"}},
+      "ironmask": {"cost": 58, "source": {"kind": "drop", "foe": "guard"}},
+
+      "shift": {"cost": 4, "source": {"kind": "start"}},
+      "cloak": {"cost": 22, "source": {"kind": "start"}},
+      "jacket": {"cost": 28, "source": {"kind": "start"}},
+      "plate": {"cost": 70, "source": {"kind": "shop"}},
+
+      "rag": {"cost": 4, "source": {"kind": "start"}},
+      "dusk": {"cost": 24, "source": {"kind": "shop"}},
+      "membrane": {"cost": 48, "source": {"kind": "room", "room": 3}},
+      "watch": {"cost": 52, "source": {"kind": "shop"}},
+
+      "rope": {"cost": 4, "source": {"kind": "start"}},
+      "leather": {"cost": 16, "source": {"kind": "start"}},
+      "pouch": {"cost": 22, "source": {"kind": "shop"}},
+      "links": {"cost": 54, "source": {"kind": "room", "room": 4}},
+
+      "wrap": {"cost": 4, "source": {"kind": "start"}},
+      "linen": {"cost": 14, "source": {"kind": "start"}},
+      "slacks": {"cost": 20, "source": {"kind": "shop"}},
+      "guard": {"cost": 62, "source": {"kind": "shop"}},
+
+      "slip": {"cost": 4, "source": {"kind": "start"}},
+      "boots": {"cost": 14, "source": {"kind": "start"}},
+      "rubber": {"cost": 30, "source": {"kind": "shop"}},
+      "spikes": {"cost": 44, "source": {"kind": "shop"}},
+      "greave": {"cost": 66, "source": {"kind": "room", "room": 2}},
+
+      "thin": {"cost": 4, "source": {"kind": "start"}},
+      "felt": {"cost": 12, "source": {"kind": "start"}},
+      "wool": {"cost": 16, "source": {"kind": "shop"}},
+      "chain": {"cost": 36, "source": {"kind": "shop"}},
+
+      "thread": {"cost": 4, "source": {"kind": "start"}},
+      "grip": {"cost": 16, "source": {"kind": "start"}},
+      "tack": {"cost": 22, "source": {"kind": "shop"}},
+      "gauntlet": {"cost": 56, "source": {"kind": "drop", "foe": "guard"}},
+
+      "cord": {"cost": 4, "source": {"kind": "start"}},
+      "bead": {"cost": 22, "source": {"kind": "start"}},
+      "locket": {"cost": 24, "source": {"kind": "drop", "foe": "hound"}},
+      "collar": {"cost": 50, "source": {"kind": "room", "room": 1}},
+
+      "salt": {"cost": 4, "source": {"kind": "start"}},
+      "icon": {"cost": 20, "source": {"kind": "shop"}},
+      "tuning": {"cost": 24, "source": {"kind": "shop"}},
+      "relic": {"cost": 52, "source": {"kind": "drop", "foe": "seer"}},
+
+      "hoop": {"cost": 4, "source": {"kind": "start"}},
+      "swift": {"cost": 16, "source": {"kind": "start"}},
+      "hum": {"cost": 22, "source": {"kind": "shop"}},
+      "anchor": {"cost": 30, "source": {"kind": "shop"}},
+      "signet": {"cost": 46, "source": {"kind": "room", "room": 5}},
+
+      "stub": {"cost": 4, "source": {"kind": "start"}},
+      "star": {"cost": 14, "source": {"kind": "start"}},
+      "moon": {"cost": 14, "source": {"kind": "start"}},
+      "cross": {"cost": 22, "source": {"kind": "drop", "foe": "seer"}},
+      "bell": {"cost": 26, "source": {"kind": "drop", "foe": "hound"}},
+
+      "bone": {"cost": 4, "source": {"kind": "start"}},
+      "loop": {"cost": 14, "source": {"kind": "start"}},
+      "septum": {"cost": 24, "source": {"kind": "drop", "foe": "hound"}},
+
+      "bar": {"cost": 4, "source": {"kind": "start"}},
+      "stud": {"cost": 14, "source": {"kind": "start"}},
+      "fork": {"cost": 26, "source": {"kind": "drop", "foe": "seer"}},
+
+      "clear": {"cost": 4, "source": {"kind": "start"}},
+      "gold": {"cost": 16, "source": {"kind": "start"}},
+      "blue": {"cost": 26, "source": {"kind": "room", "room": 6}},
+      "black": {"cost": 30, "source": {"kind": "room", "room": 7}}
+    }
+  },
+  "lore": {
+    "currency": "白烬书库里烧剩的页角，在这座教会里当钱用。",
+    "presets": {
+      "游隼": "轻装速攻：极速与空中控制最高，落地靠软胶底吃抓地。",
+      "猎人": "均衡开荒：起步、制动、极速各加一点，负重留有余量。",
+      "铁卫": "全地形重装：冰爪配毛袜与板甲，石板、木板、冰面都不打滑，代价是起步迟钝。",
+      "冰面客": "冰面客：一身粗布加冰爪与潮蓝，专为沉钟水窖的冰面。",
+      "夜枭": "起步转向：石板与木板上的起步、转向最高，回廊缠斗用。",
+      "驮工": "负重载体：负重上限 +39 kg，石板木板上制动最强，但极速最低。",
+      "素身": "无装基准：什么都不穿，用来对照数值。"
+    }
+  }
+}
