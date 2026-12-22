@@ -1,6 +1,7 @@
 import {weaponLight} from './vfx.mjs'
 import {body,intersects,strike,aim} from './contact.mjs'
 import {onShot,onExecute,onMeleeHit} from './veil.mjs'
+import {weaponTable} from './moves.mjs'
 // 冒险模式武器：三套动作 / 蓄力 / 短铳枪反处决 / 回弹 / 残影，以及主角绘制。
 const L = 4, HV = 8, P = 16, TAU = Math.PI * 2, GY = 450, EXEC_REACH = 100, MAX_AMMO = 6;
 const cl = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -8,15 +9,8 @@ const lp = (a, b, t) => a + (b - a) * t;
 const eo = t => 1 - (1 - t) * (1 - t);
 const sm = t => t * t * (3 - 2 * t);
 
+// 武器数值表在 data/demo-v1.json 的 moves.weapons 块（见 moves.mjs）。
 // chain/heavy: [前摇, 命中, 收招, 伤害]；charge: [最少蓄力, 满蓄力]；cmul: 蓄力伤害倍率
-const WPN = {
-  blade: { reach: 96, len: 56, wid: 3, rest: -0.5, arc: [-1.62, 0.86], thrust: 0, kick: 0, lunge: 130, cmul: 1.9,
-    chain: [[6, 4, 9, 9], [6, 4, 9, 11], [8, 5, 13, 15]], heavy: [11, 6, 15, 17], charge: [24, 36] },
-  great: { reach: 122, len: 80, wid: 9, rest: -1.36, arc: [-2.25, 1.02], thrust: 0, kick: 150, lunge: 95, cmul: 1.9,
-    chain: [[11, 6, 15, 17], [13, 7, 18, 21]], heavy: [16, 8, 20, 24], charge: [32, 48] },
-  spear: { reach: 158, len: 104, wid: 2.6, rest: -0.22, arc: [-0.42, 0.26], thrust: 1, kick: 0, lunge: 165, cmul: 1.2,
-    chain: [[8, 4, 10, 10], [8, 4, 10, 11], [10, 5, 14, 14]], heavy: [12, 5, 16, 18], charge: [22, 42] }
-};
 
 const phaseOf = s => !s.dat ? (s.act === 'charge' ? -1 : 3)
   : s.t < s.dat[0] ? 0 : s.t < s.dat[0] + s.dat[1] ? 1 : s.t < s.dat[0] + s.dat[1] + s.dat[2] ? 2 : 3;
@@ -90,7 +84,7 @@ function activeHit(w, s, k, e, f, a, c) {
 export function updateWeapon(w, input, c) {
   if (!w.wp) w.wp = { act: 'idle', dat: null, t: 0, chain: 0, cd: 0, open: 0, n: 1, hit: true, next: false,
     charged: false, p: null, trail: [], fx: [] };
-  const s = w.wp, h = w.hero, e = w.knight, k = WPN[w.weapon] || WPN.blade;
+  const s = w.wp, h = w.hero, e = w.knight, k = weaponTable(c, w.weapon);
   s.weapon=w.weapon; s.chargeTicks=k.charge[0]
   const held = (input && input.held) | 0, pr = (input && input.pressed) | 0, ax = (input && input.axis) || 0;
   s.t++;
@@ -233,9 +227,9 @@ function stick(ctx, x, y, f, p, k, al, tick, v, ghost) {
 }
 
 export function drawHero(ctx, w, drawActor) {
-  const s = w.wp || { act: 'idle', dat: null, t: 0, trail: [], fx: [], p: null }, h = w.hero, k = WPN[w.weapon] || WPN.blade;
+  const s = w.wp || { act: 'idle', dat: null, t: 0, trail: [], fx: [], p: null }, h = w.hero, k = weaponTable(w.physics, w.weapon);
   ctx.save();
-  for (const g of s.trail) stick(ctx, g.x, g.y, g.f, g.p, WPN[g.kp] || k, g.life / g.max, w.tick, g.v, true);
+  for (const g of s.trail) stick(ctx, g.x, g.y, g.f, g.p, weaponTable(w.physics, g.kp), g.life / g.max, w.tick, g.v, true);
   let floor=GY
   for(const a of w.physics?.room.oneWay??[]){
     if(h.x>=a.left && h.x<=a.right && h.y<=a.y && h.vy>=0)floor=Math.min(floor,a.y)

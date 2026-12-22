@@ -140,5 +140,379 @@
     "hero": ["hero_idle", "hero_run1", "hero_run2", "hero_strike", "hero_hurt"],
     "effects": ["slash", "hit", "warning", "parry"],
     "sounds": ["swing", "hit", "hurt", "dash", "pistol", "warning", "parry", "execute", "defeat", "reward"]
+  },
+  "moves":   {
+    "enemies": {
+      "hound": [
+        {
+          "id": "pounce",
+          "label": "扑咬",
+          "veil": 0,
+          "weight": 3,
+          "wind": 26,
+          "act": 20,
+          "rec": 28,
+          "range": 320,
+          "kind": "lunge",
+          "step": 9,
+          "reach": 38,
+          "top": 46,
+          "bottom": 0,
+          "dmg": 10,
+          "kb": 6
+        },
+        {
+          "id": "backbite",
+          "label": "回身咬",
+          "veil": 1,
+          "weight": 2,
+          "after": "pounce",
+          "chain": 0.6,
+          "wind": 14,
+          "act": 10,
+          "rec": 24,
+          "range": 90,
+          "kind": "strike",
+          "reach": 64,
+          "top": 54,
+          "bottom": 0,
+          "dmg": 12,
+          "kb": 6
+        },
+        {
+          "id": "howl",
+          "label": "嚎叫",
+          "veil": 2,
+          "weight": 2,
+          "wind": 40,
+          "act": 8,
+          "rec": 34,
+          "range": 440,
+          "kind": "wave",
+          "xOffset": 30,
+          "vx": 5.2,
+          "life": 60
+        }
+      ],
+      "guard": [
+        {
+          "id": "slam",
+          "label": "砸地",
+          "veil": 0,
+          "weight": 3,
+          "wind": 46,
+          "act": 12,
+          "rec": 34,
+          "range": 88,
+          "kind": "slam",
+          "step": 3,
+          "reach": 96,
+          "dmg": 16,
+          "xOffset": 30,
+          "vx": 5.2,
+          "life": 46
+        },
+        {
+          "id": "spin",
+          "label": "横扫",
+          "veil": 1,
+          "weight": 2,
+          "after": "slam",
+          "chain": 0.65,
+          "wind": 18,
+          "act": 12,
+          "rec": 30,
+          "range": 120,
+          "kind": "sweep",
+          "reach": 104,
+          "top": 76,
+          "bottom": 12,
+          "dmg": 14,
+          "kb": 4
+        },
+        {
+          "id": "charge",
+          "label": "冲撞",
+          "veil": 2,
+          "weight": 2,
+          "wind": 48,
+          "act": 30,
+          "rec": 40,
+          "range": 440,
+          "kind": "lunge",
+          "step": 8,
+          "reach": 40,
+          "top": 80,
+          "bottom": 0,
+          "dmg": 16,
+          "kb": 8
+        }
+      ],
+      "seer": [
+        {
+          "id": "gaze",
+          "label": "凝视弹",
+          "veil": 0,
+          "weight": 3,
+          "wind": 48,
+          "act": 16,
+          "rec": 10,
+          "range": 470,
+          "kind": "shot",
+          "dir": 1,
+          "vx": 3.4,
+          "dmg": 12
+        },
+        {
+          "id": "twin",
+          "label": "双瞳",
+          "veil": 1,
+          "weight": 2,
+          "wind": 44,
+          "act": 28,
+          "rec": 12,
+          "range": 470,
+          "kind": "volley",
+          "dir": 1,
+          "ticks": [
+            1,
+            14
+          ],
+          "vx": [
+            3.4,
+            3.4
+          ],
+          "dmg": 10
+        },
+        {
+          "id": "trinity",
+          "label": "三重凝视",
+          "veil": 2,
+          "weight": 2,
+          "wind": 50,
+          "act": 42,
+          "rec": 12,
+          "range": 470,
+          "kind": "volley",
+          "dir": 1,
+          "ticks": [
+            1,
+            14,
+            27
+          ],
+          "vx": [
+            3.4,
+            2.6,
+            4.4
+          ],
+          "dmg": 10
+        }
+      ],
+      "boss": [
+        {
+          "id": "thrust",
+          "label": "突刺",
+          "veil": 0,
+          "weight": 3,
+          "wind": 38,
+          "act": 16,
+          "rec": 32,
+          "range": 160,
+          "kind": "lunge",
+          "step": 7,
+          "step2": 10,
+          "reach": 76,
+          "top": 76,
+          "bottom": 12,
+          "dmg": 18,
+          "kb": 4,
+          "swing": true
+        },
+        {
+          "id": "leap",
+          "label": "跃斩",
+          "veil": 0,
+          "weight": 3,
+          "wind": 42,
+          "act": 34,
+          "rec": 38,
+          "range": 360,
+          "kind": "leap",
+          "vy": 12,
+          "step": 6,
+          "gravity": 0.75,
+          "dmg": 20,
+          "kb": 7,
+          "nearX": 76,
+          "nearY": 60
+        },
+        {
+          "id": "cleave",
+          "label": "横斩",
+          "veil": 1,
+          "weight": 2,
+          "wind": 30,
+          "act": 14,
+          "rec": 36,
+          "range": 170,
+          "kind": "cleave",
+          "reach": 104,
+          "dmg": 16,
+          "xOffset": 30,
+          "vx": 5.6,
+          "life": 70
+        },
+        {
+          "id": "echoBlades",
+          "label": "回声刃",
+          "veil": 2,
+          "weight": 2,
+          "wind": 44,
+          "act": 36,
+          "rec": 30,
+          "range": 640,
+          "kind": "echo",
+          "dir": 1,
+          "ticks": [
+            1,
+            15
+          ],
+          "vx": 3.6,
+          "dmg": 10,
+          "backTick": 8,
+          "backVx": 3.2,
+          "backDmg": 10,
+          "backDist": 280
+        }
+      ]
+    },
+    "weapons": {
+      "blade": {
+        "reach": 96,
+        "len": 56,
+        "wid": 3,
+        "rest": -0.5,
+        "arc": [
+          -1.62,
+          0.86
+        ],
+        "thrust": 0,
+        "kick": 0,
+        "lunge": 130,
+        "cmul": 1.9,
+        "chain": [
+          [
+            6,
+            4,
+            9,
+            9
+          ],
+          [
+            6,
+            4,
+            9,
+            11
+          ],
+          [
+            8,
+            5,
+            13,
+            15
+          ]
+        ],
+        "heavy": [
+          11,
+          6,
+          15,
+          17
+        ],
+        "charge": [
+          24,
+          36
+        ]
+      },
+      "great": {
+        "reach": 122,
+        "len": 80,
+        "wid": 9,
+        "rest": -1.36,
+        "arc": [
+          -2.25,
+          1.02
+        ],
+        "thrust": 0,
+        "kick": 150,
+        "lunge": 95,
+        "cmul": 1.9,
+        "chain": [
+          [
+            11,
+            6,
+            15,
+            17
+          ],
+          [
+            13,
+            7,
+            18,
+            21
+          ]
+        ],
+        "heavy": [
+          16,
+          8,
+          20,
+          24
+        ],
+        "charge": [
+          32,
+          48
+        ]
+      },
+      "spear": {
+        "reach": 158,
+        "len": 104,
+        "wid": 2.6,
+        "rest": -0.22,
+        "arc": [
+          -0.42,
+          0.26
+        ],
+        "thrust": 1,
+        "kick": 0,
+        "lunge": 165,
+        "cmul": 1.2,
+        "chain": [
+          [
+            8,
+            4,
+            10,
+            10
+          ],
+          [
+            8,
+            4,
+            10,
+            11
+          ],
+          [
+            10,
+            5,
+            14,
+            14
+          ]
+        ],
+        "heavy": [
+          12,
+          5,
+          16,
+          18
+        ],
+        "charge": [
+          22,
+          42
+        ]
+      }
+    }
   }
 }

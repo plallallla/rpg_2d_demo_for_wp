@@ -1,6 +1,7 @@
 // Preflight only: no browser or game logic required. Run from any directory.
 import { readFileSync, statSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { DEFAULT_TABLE, KINDS, validateTable } from '../src/adventure/moves.mjs';
 
 const root = new URL('../', import.meta.url);
 const json = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
@@ -57,6 +58,19 @@ for (const id of c.presentation.hero) {
 }
 for (const id of [g.image,b.image]) assert(manifest.images[id].pivot?.length === 2,id);
 assert.deepEqual(manifest.images[r.background].size,r.size);
+// 冒险模式招式 / 武器表：三份必须一致（demo-v1 的 moves 块 = 镜像 moves.json = 缺 c 时的回退表）
+const mirror = json('data/moves.json');
+assert.deepEqual(mirror, c.moves, 'data/moves.json 与 demo-v1.json 的 moves 块不一致');
+assert.deepEqual(DEFAULT_TABLE, c.moves, 'moves.mjs 的回退表与 demo-v1.json 的 moves 块不一致');
+validateTable(c.moves);
+let stances = 0;
+for (const [type,list] of Object.entries(c.moves.enemies)) {
+  assert(Array.isArray(list) && list.length, 'moves.enemies.'+type);
+  stances += list.length;
+  assert(list[list.length-1].veil === 2, type+' 最后一招应为沉沦强化招');
+  assert(list.every(m => KINDS[m.kind]), type+' 有未实现的 kind');
+}
+for (const id of ['blade','great','spear']) assert(c.moves.weapons[id], 'moves.weapons.'+id);
 const names = new Set();
 for (const row of fixtures.cases) {
   const input = {...fixtures.defaults,...row.input};
@@ -67,4 +81,4 @@ for (const row of fixtures.cases) {
     between(ammo,0,g.capacity) && between(madness,0,m.cap) && between(lock,0,600),row.name);
 }
 console.log('Preflight OK:', ids.size,'moves,',images.length,'images,',
-  c.presentation.sounds.length,'sounds,',names.size,'fixture rows (structure only)');
+  c.presentation.sounds.length,'sounds,',names.size,'fixture rows,',stances,'adventure moves (structure only)');
