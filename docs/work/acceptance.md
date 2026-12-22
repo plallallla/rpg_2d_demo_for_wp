@@ -6,7 +6,7 @@
 - 每个阶段合并前跑三条命令，页面改动另做浏览器检查；没跑的检查要在报告里明确标注「未跑」。
 - 提交只 `git add` 具体文件；不提交密钥、个人信息、缓存、临时文件；不清理他人未提交成果；不 force push。
 
-## 当前结果（P2 全部合并：6a74122 + 152657d + 合并提交）
+## 当前结果（P2 全部合并：6a74122 + 152657d + 1accbe4）
 
 | 检查 | 结果 |
 |---|---|
@@ -63,5 +63,6 @@ pkill -f "http.server 8765"; rm -rf /tmp/veil-profile-*
 
 ## 推送记录
 
+- 2026-12-22（P2）6a74122 152657d 1accbe4：第 1 次 HTTP 408 断连，第 2 次成功 `9f828ab..1accbe4 main -> main`，`ls-remote` 核对远端 = 1accbe4。
 - 2026-12-22 11:11 代理 127.0.0.1:1082 第 5 次重试成功，044fde8…16f14c2 到 `origin/main`。
 - 2026-12-22（本轮）393d15c 3669382 0b9627c b7f2f03 be193d3 38112f2 98c8913：默认 HTTP/2 经代理 5 次失败（curl 16 / 408），改 `-c http.version=HTTP/1.1` 后第 1 次成功，`3decc30..98c8913 main -> main`。此后推送命令：`git -c http.proxy=http://127.0.0.1:1082 -c http.version=HTTP/1.1 push origin main`。
