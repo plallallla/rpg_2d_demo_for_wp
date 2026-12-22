@@ -304,7 +304,7 @@ export function drawLoadout(ctx, w, c) {
   const gx = 12 + melee.length * 44 + 6;
   guns.forEach((id, i) => {
     const g = gunTable(c, id);
-    slot(gx + i * 52, 50, id, id === w.gun, (i + 6) + ' ' + (g.label ?? id).split(' · ')[0], '#ffcf6b', '耗 ' + g.cost + (g.charge ? ' · 蓄力' : g.pellets ? ' · 散射' : ''));
+    slot(gx + i * 52, 50, id, id === w.gun, (i + 6) + ' ' + (g.label ?? id).split(' · ')[0], '#ffcf6b', '耗 ' + g.cost + (g.charge ? ' 蓄力' : g.pellets ? ' 散射' : ''));
   });
   for (let i = 0; i < MAX_AMMO; i++) { ctx.fillStyle = i < w.ammo ? '#efc988' : '#344457'; ctx.fillRect(gx + guns.length * 52 + 4 + i * 6, 494, 4, 14); }
   ctx.restore();

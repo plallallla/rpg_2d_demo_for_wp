@@ -2,6 +2,7 @@
 // 物品记录沿用 sim/build.mjs 的形状 [槽位族, 名称, 重量 kg, 加成{}]；
 // 价格与来源不进 c.build.items，放在 economy.items，resolveBuild 只读前四位。
 import {rooms} from './route.mjs'
+import {foe} from './ai.mjs'
 
 // GDD 底线：18 个槽位、60 件物品、6 套预设、每个槽位族至少 3 件。
 export const LIMITS=Object.freeze({slots:18,items:60,presets:6,perSlot:3})
@@ -152,12 +153,14 @@ function sequencer(rng){
 }
 
 // 击杀掉落：{currency, items}。同一 rng 结果永远相同；最多掉一件该敌人的专属物品。
-export function dropsFor(data,foe,rng=0){
-  const eco=ecoOf(data),range=eco?.drops?.[foe]
+// 掉落表只按四档（hound / guard / seer / boss）登记；没登记的敌人按图鉴 tier 回退到同档。
+export function dropsFor(data,type,rng=0){
+  const eco=ecoOf(data),tier=isObj(eco?.drops?.[type])?type:foe(data,type)?.tier
+  const range=eco?.drops?.[tier]
   if(!isObj(range))return {currency:0,items:[]}
   const at=sequencer(rng),min=Math.max(0,Math.trunc(range.min))
   const span=Math.max(0,Math.trunc(range.max)-min)+1
-  const pool=dropPool(data,foe),chance=Number.isFinite(eco.dropChance)?eco.dropChance:0
+  const pool=dropPool(data,tier),chance=Number.isFinite(eco.dropChance)?eco.dropChance:0
   const hit=pool.length&&at(1)<chance?pool[Math.floor(at(2)*pool.length)%pool.length]:null
   return {currency:min+Math.floor(at(0)*span),items:hit?[hit]:[]}
 }

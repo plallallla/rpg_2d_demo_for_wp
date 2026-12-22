@@ -3,7 +3,7 @@
   "foes": {
     "hound": {
       "name": "灰烬猎犬",
-      "trueName": "噬钟犬",
+      "trueName": "噬钟犬 · 瓦尔",
       "role": "parryable",
       "tier": "hound",
       "hp": 42,
@@ -21,12 +21,12 @@
           "rec"
         ]
       },
-      "weakness": "收招僵直",
-      "inscription": "咬住钟声的狗，喉咙里响着别人的丧钟。"
+      "weakness": "扑空后的后摇，背甲全开",
+      "inscription": "坟土之下，它咬住的第一口是钟绳。"
     },
     "guard": {
       "name": "守墓重卫",
-      "trueName": "铁面柩卫",
+      "trueName": "守墓人 · 欧列格",
       "role": "armoured",
       "tier": "guard",
       "hp": 95,
@@ -45,12 +45,12 @@
         ],
         "behind": true
       },
-      "weakness": "收招僵直与背后",
-      "inscription": "铁面之下没有脸，只有一颗借来的心脏。"
+      "weakness": "收招与背身是唯一破绽",
+      "inscription": "他守的不是墓，是第十一份誓约。"
     },
     "seer": {
       "name": "凝视者",
-      "trueName": "盲眼先知",
+      "trueName": "空瞳 · 塞拉菲",
       "role": "ranged",
       "tier": "seer",
       "hp": 55,
@@ -67,12 +67,12 @@
           "wind"
         ]
       },
-      "weakness": "凝视前摇",
-      "inscription": "它早已失明，看见你的是别的东西。"
+      "weakness": "蓄光时本体无防",
+      "inscription": "她的眼睛留在钟里，人只是回声。"
     },
     "boss": {
       "name": "断誓骑士",
-      "trueName": "断誓者 · 维恩",
+      "trueName": "断誓骑士 · 埃德蒙",
       "role": "boss",
       "tier": "boss",
       "hp": 210,
@@ -116,12 +116,12 @@
         ],
         "behind": true
       },
-      "weakness": "收招僵直与背后",
-      "inscription": "誓约断处，钟声不停。"
+      "weakness": "收招、背身，蓄力可破甲",
+      "inscription": "他斩断的誓言，仍握在另一只手里。"
     },
     "wretch": {
       "name": "爬行者",
-      "trueName": "爬行者",
+      "trueName": "指骨爬者 · 伊万",
       "role": "parryable",
       "tier": "hound",
       "hp": 30,
@@ -139,12 +139,12 @@
           "rec"
         ]
       },
-      "weakness": "收招僵直",
-      "inscription": "它记得怎么跑，不记得为什么要跑。"
+      "weakness": "贴地时下盘无甲，跃起后收势迟缓",
+      "inscription": "他们把没说完的忏悔埋进土里，土便学会了爬行。"
     },
     "bellower": {
       "name": "钟喉",
-      "trueName": "钟喉",
+      "trueName": "钟喉 · 帕维尔",
       "role": "ranged",
       "tier": "guard",
       "hp": 110,
@@ -161,12 +161,12 @@
           "wind"
         ]
       },
-      "weakness": "长前摇的凝滞",
-      "inscription": "喉咙是一只倒挂的钟。"
+      "weakness": "吞钟回响时张口最久，喉口无甲",
+      "inscription": "他吞下的是一口哑钟，从此只会替它喊疼。"
     },
     "moth": {
       "name": "灰蛾",
-      "trueName": "灰蛾",
+      "trueName": "灰蛾 · 薇拉",
       "role": "flying",
       "tier": "hound",
       "hp": 38,
@@ -185,12 +185,12 @@
           "rec"
         ]
       },
-      "weakness": "俯冲落地后的收招",
-      "inscription": "翅膀上的灰是烧掉的名字。"
+      "weakness": "扑翼悬停时翅面最薄，落地即散",
+      "inscription": "每只灰蛾都带着一页烧掉的字，飞向有光的地方。"
     },
     "pilgrim": {
       "name": "朝圣者",
-      "trueName": "朝圣者",
+      "trueName": "叩首者 · 谢尔盖",
       "role": "armoured",
       "tier": "guard",
       "hp": 150,
@@ -209,12 +209,12 @@
         ],
         "behind": true
       },
-      "weakness": "收招僵直与背后",
-      "inscription": "正面是铁，背面是没写完的祷词。"
+      "weakness": "叩首起身的前摇，背囊无防",
+      "inscription": "他们走到了，只是走反了方向。"
     },
     "chorister": {
       "name": "唱诗者",
-      "trueName": "唱诗者",
+      "trueName": "唱诗者 · 安娜",
       "role": "ranged",
       "tier": "seer",
       "hp": 60,
@@ -242,12 +242,12 @@
           "wind"
         ]
       },
-      "weakness": "凝视前摇",
-      "inscription": "三个声部，唱的是同一句遗言。"
+      "weakness": "换气的间隙，张口时喉间无甲",
+      "inscription": "诗班只剩一人，她仍按四声部唱完。"
     },
     "hollow": {
       "name": "空壳骑士",
-      "trueName": "空壳骑士",
+      "trueName": "空壳骑士 · 米哈伊",
       "role": "parryable",
       "tier": "guard",
       "hp": 120,
@@ -266,12 +266,12 @@
         ],
         "behind": true
       },
-      "weakness": "收招僵直与背后",
-      "inscription": "甲壳里没有身体，只有站姿。"
+      "weakness": "甲缝在冲锋收势时敞开，绕背可破",
+      "inscription": "甲胄里没有尸体，只有一份没缴回的誓约。"
     },
     "stitcher": {
       "name": "缝尸",
-      "trueName": "缝尸",
+      "trueName": "缝尸 · 格列布",
       "role": "armoured",
       "tier": "guard",
       "hp": 135,
@@ -298,12 +298,12 @@
           "stitchSlam"
         ]
       },
-      "weakness": "砸地后缝线崩开",
-      "inscription": "每一针都缝着一个不肯走的灵魂。"
+      "weakness": "抛针后的收招，针线离手即无防",
+      "inscription": "他把别人缝起来，是为了不看见自己身上的线。"
     },
     "gazer": {
       "name": "窥视者",
-      "trueName": "窥视者",
+      "trueName": "窥视者 · 塔季扬娜",
       "role": "gazer",
       "tier": "seer",
       "hp": 58,
@@ -321,12 +321,12 @@
           "wind"
         ]
       },
-      "weakness": "凝视前摇",
-      "inscription": "与它对视的人，后来都成了它的眼睛。"
+      "weakness": "凝视时本体静止，目光离身即无防",
+      "inscription": "她看得太久了，眼睛长在了墙上。"
     },
     "shade": {
       "name": "影仆",
-      "trueName": "影仆",
+      "trueName": "影仆 · 无名",
       "role": "truesight",
       "tier": "seer",
       "hp": 70,
@@ -355,12 +355,12 @@
           "rec"
         ]
       },
-      "weakness": "清醒时它只是影子",
-      "inscription": "被看见之前，它不会动手。"
+      "weakness": "离影三步即散，依附时随主同伤",
+      "inscription": "影仆没有名字，因为名字被主人拿去抵债。"
     },
     "bishop": {
       "name": "缝尸主教",
-      "trueName": "缝尸主教 · 奥铎",
+      "trueName": "缝尸主教 · 涅斯托尔",
       "role": "boss",
       "tier": "boss",
       "hp": 260,
@@ -407,12 +407,12 @@
           "coffinSlam"
         ]
       },
-      "weakness": "砸棺后缝线崩开",
-      "inscription": "它把整座墓穴缝在自己身上。"
+      "weakness": "破部位后跪地硬直，缠布尽断时无甲",
+      "inscription": "他把自己也缝进了教区的账本里。"
     },
     "bellspirit": {
       "name": "倒悬钟灵",
-      "trueName": "倒悬钟灵",
+      "trueName": "倒悬钟灵 · 阿列克谢",
       "role": "boss",
       "tier": "boss",
       "hp": 230,
@@ -473,8 +473,8 @@
           "bellLeap"
         ]
       },
-      "weakness": "俯冲落地后的收招",
-      "inscription": "钟塔里没有钟，只有一只倒挂的舌头。"
+      "weakness": "悬摆最高点时钟舌外露，落地瞬间无防",
+      "inscription": "钟没有被敲响，是钟自己在等人来敲。"
     }
   },
   "lore": {

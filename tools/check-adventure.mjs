@@ -5,9 +5,11 @@ import {readFileSync,writeFileSync,readdirSync,statSync} from 'node:fs'
 import {resolve,relative,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {rooms,enemies,names,progress,travel,reward,gates,goal,gateDefs,platforms,bells,bellsHome,lectern,lecternHome,
-  shrine,hiddenLedges,hiddenProp,regions,types,plates,scenes,tracks,mapPoints,shortcuts} from '../src/adventure/route.mjs'
+  shrine,hiddenLedges,hiddenProp,regions,types,plates,scenes,tracks,mapPoints,shortcuts,
+  trueNames,weaknesses,inscriptions} from '../src/adventure/route.mjs'
 import {DEFAULT_ROOMS,validateRooms,FLAGS,REGIONS,TYPES,BOSSES,MAP} from '../src/adventure/room-format.mjs'
 import {validateItems} from '../src/adventure/items.mjs'
+import {validateBestiary} from '../src/adventure/ai.mjs'
 import {lore} from '../src/adventure/lore.mjs'
 import {sheets,backgrounds} from '../src/adventure/art.mjs'
 import {scenePainters} from '../src/adventure/scenery.mjs'
@@ -44,6 +46,14 @@ const itemsRaw=readFileSync(resolve(root,'data/items.json'),'utf8')
 assert.deepEqual(validateItems(JSON.parse(itemsRaw),undefined,itemsRaw),[],'data/items.json failed validation')
 assert.equal(rooms.length,lore.length)
 assert.equal(rooms.length,enemies.length)
+// 敌人图鉴：结构合法；住人的房间都有条目；叙事字段与关卡档案一致（真名 / 弱点 / 铭文只许有一份）
+const bestiary=JSON.parse(readFileSync(resolve(root,'data/bestiary.json'),'utf8'))
+validateBestiary(bestiary,JSON.parse(readFileSync(resolve(root,'data/demo-v1.json'),'utf8')).moves)
+for(const [id,type] of enemies.entries())if(type)assert(bestiary.foes[type],'房间 '+id+' 的敌人 '+type+' 没有图鉴条目')
+for(const [id,f] of Object.entries(bestiary.foes)){
+  for(const [field,table] of [['name',names],['trueName',trueNames],['weakness',weaknesses],['inscription',inscriptions]])
+    assert.equal(f[field],table[id],'图鉴 '+id+' 的 '+field+' 与关卡档案不一致')
+}
 
 // ── 基线夹具生成：node tools/check-adventure.mjs --golden ──────────────────────────
 // cases  = 房 0–7 × 96 条基线签名（5 个主线进度位全组合 × 钟数 0–2），与 gates.golden.v1.json

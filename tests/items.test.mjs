@@ -242,6 +242,13 @@ test('dropsFor：同一 rng 结果确定、货币在区间内、物品只来自�
   assert.deepEqual(dropsFor({},'hound',0.5),{currency:0,items:[]})
 })
 
+test('dropsFor：掉落表只登记四档，新敌人按图鉴 tier 回退到同档，图鉴没有的不掉',()=>{
+  for(const [type,tier] of [['wretch','hound'],['stitcher','guard'],['shade','seer'],['bishop','boss']]){
+    for(const s of [0,0.25,0.5,0.75,0.999])assert.deepEqual(dropsFor(data,type,s),dropsFor(data,tier,s),type+' 应按 '+tier+' 档掉落')
+  }
+  assert.deepEqual(dropsFor(data,'nope',0.5),{currency:0,items:[]})
+})
+
 test('buy：余额不足返回原袋子，足够时扣钱加入 owned，从不改动传入对象',()=>{
   const bag={currency:20,owned:['hood']}
   const snapshot=JSON.stringify(bag)

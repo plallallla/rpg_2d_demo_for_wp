@@ -1,4 +1,4 @@
-# 多代理状态（主代理维护，最后更新 2026-12-22）
+# 多代理状态（主代理维护，最后更新 2026-12-22，P2 已合并）
 
 规则：每个代理独占一组文件；**禁止两个代理同时编辑同一个文件**；需要别人文件里的改动，写进本文「接口请求」，由主代理在合并时处理。代理只 `git add` 自己的文件，不 push；主代理合并验收后统一推送。
 
@@ -6,9 +6,8 @@
 
 | 代理 | 任务 | 独占文件（可写） | 只读依赖 | 状态 | 报告要点 |
 |---|---|---|---|---|---|
-| E · 武器 / 敌人 / Boss 内容 + AI 框架 | 8 武器 / 12 敌人 / 3 Boss；选招权重 / 距离条件 / 连招链数据化 | 新 `data/bestiary.json`、`src/adventure/ai.mjs`、`tests/ai.test.mjs`；可改 `src/adventure/enemy.mjs`、`src/adventure/weapon.mjs`、`data/demo-v1.json` 的 `moves` 块、`data/moves.json`、`tools/check-v1.mjs` | `moves.mjs` `veil.mjs` `contact.mjs` `game.mjs` | 排队（本轮启动） | 新表字段、AI 框架接口、未跑的检查 |
-| F · 24 房间内容 | 主线 8 间保留，新增 16 间支线 / 试炼房，编辑器产出 | 新 `data/rooms-ext.json` 或直接改 `data/rooms.json` + `src/adventure/room-format.mjs` 的 `DEFAULT_ROOMS`（两者必须一致）、`tests/rooms.test.mjs`、`tests/fixtures/gates.golden.json`、`docs/tide-atlas.md` | `route.mjs` `editor.mjs` `check-adventure.mjs` | 排队（本轮启动） | 房间清单、门图 BFS 无死区、golden 基线变化说明 |
-| 主代理 | 合并、验收、文档、提交推送 | `docs/work/*`、`README.md`、各页面 html 导航、`tests/*` 合并修正 | 全部 | 🔄 | 见 acceptance.md |
+| 主代理 | 合并、验收、文档、提交推送；持续迭代 | `docs/work/*`、`README.md`、各页面 html 导航、`tests/*` 合并修正 | 全部 | 🔄 | 见 acceptance.md |
+| （空缺）| 商店 NPC 盲眼修女 / 试炼页接装备表 / 图鉴页扩展 | 待分配，见 backlog.md P2 剩余 | | | ⏳ | |
 
 ## 已完成（P1，2026-12-22）
 
@@ -21,6 +20,14 @@
 | 主代理 | 经济接线（掉落 / 死亡掉落点 / 回收 / 袋子持久化 / 配装间余烬） | be193d3 | 199 全过；headless Chrome 6 项通过（击杀 → +余烬；死亡 → 掉原地；走回回收） |
 | 主代理 | 导航登记编辑器、潮汐文档校正 | 38112f2 | — |
 
+## 已完成（P2，2026-12-22）
+
+| 代理 / 来源 | 任务 | 提交 | 验收 |
+|---|---|---|---|
+| 代理 E | 8 把武器（5 近战 + 3 枪）/ 15 条图鉴（12 敌人 + 3 Boss）/ `ai.mjs` 决策框架（选招权重、距离条件、连招链、破部位、二阶段） | 6a74122 | 单独检出可过全部测试（219 项、8 房）；`validateBestiary` 接入 check-v1 / check-adventure；`tests/ai.test.mjs` |
+| 代理 F | 24 间房（教堂 / 墓窖 / 钟楼 / 书阁四区）+ 三条捷径开关 + 每房背景 / 场景 / 配乐表 + Tab 探索地图 + 魂灯庇护 | 152657d | 单独检出可过全部测试（222 项）；2396 个门状态无死区；编辑器导出与 `rooms.json` 逐字节一致；`tests/rooms.test.mjs` |
+| 主代理 | 合并修正：魂灯庇护改按 Boss 房 `ward` 表判定（原写死 3 盏）、`terrain.mjs` 蜡烛 / 魂灯表补到 24 房、HUD 魂灯槽按 `wardOf` 画、目标文案移到右下避开装备栏、`save.mjs` 保留捷径开关、编辑器标签文字修复（P1 起 `el()` 把 text 当属性）、图鉴叙事与 `rooms.json` 同步、掉落按图鉴 tier 归档、README | 合并提交（见 acceptance.md 推送记录） | 223 全过；浏览器 21 + 14 项通过 |
+
 ## 接口请求（等主代理处理）
 
 （空。以下为已处理的记录）
@@ -29,3 +36,6 @@
 - ✅ A → 主代理：招式数值在 `demo-v1.json` 的 `moves` 块，`data/moves.json` 为镜像，`check-v1` 校验三处一致。
 - ✅ D → 主代理：`main.mjs` boot 已 `applyItems`；掉落挂在 `reward` 事件上（`game.mjs` 未改）。
 - ✅ C → 主代理：`editor.html` 已登记到冒险 / 试炼 / 手札三页导航与 README。
+- ✅ E → 主代理：`enemy.createEnemy(type, c)` 第二参数读 `c.bestiary`；`contact.aim()` 读 `w.gunSpec`（散炮弹丸 / 长瞳蓄力）；`main.mjs` 数字键 6–8 → `w.gunTo`，X / 滚轮占输入位 2048 由 `stepRoom` 处理。
+- ✅ F → 主代理：`game.enter` 签名加第六参 `gun`；`route.mjs` 再导出 `wards wardRooms wardOf`；`presentation.mjs` 用 `wardOf(room)` 画魂灯槽；`save.mjs` 归一化保留 `catacomb belfry stacks`。
+- ✅ E ↔ F 冲突（主代理处理）：`ai.test.mjs` 原断言恰好 3 个 Boss 房 → 改为数据驱动 `>= 1`；图鉴叙事字段（真名 / 弱点 / 铭文）以 `rooms.json` 为准回写图鉴，`check-adventure` 断言两边一致。
