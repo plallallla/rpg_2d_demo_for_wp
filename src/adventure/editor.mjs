@@ -164,6 +164,37 @@ function goalEditor(r){
   }},'+ 新增条件文案'))
   return wrap
 }
+// 魂灯庇护（Boss 房的 ward 表）：选项 = 同区域带 shrine 的房间，与 validateRooms 的判据一致。
+// 已写进 ward 却不合规的房号照样列出来（标「无魂灯 / 异区域」），否则错误数据在面板里没地方改。
+// 清空时：Boss 房保留 ward: []（校验会报「必须是非空的魂灯房间号数组」），非 Boss 房直接删字段。
+function wardEditor(r){
+  const now=Array.isArray(r.ward)?r.ward:[]
+  const choices=[]
+  draft.rooms.forEach((o,i)=>{
+    if(o&&o.region===r.region&&Number.isInteger(o.shrine))choices.push([i,i+' · '+o.name])
+  })
+  const legal=new Set(choices.map(([i])=>i))
+  now.forEach(v=>{
+    if(legal.has(v))return
+    const o=draft.rooms[v]
+    choices.push([v,v+' · '+(o?o.name:'（房间不存在）')+'（'+
+      (!o?'房间不存在':!Number.isInteger(o.shrine)?'无魂灯':o.region!==r.region?'异区域':'不可选')+'）'])
+  })
+  const put=next=>{
+    if(next.length)r.ward=next
+    else if(r.type==='boss')r.ward=[]
+    else delete r.ward
+    commit()
+  }
+  return el('div',{},field('魂灯庇护',el('div',{class:'checks'},
+    ...choices.map(([i,name])=>el('label',{class:'check'},
+      el('input',{type:'checkbox',value:i,checked:now.includes(i)?'':null,
+        onchange:e=>{
+          const rest=now.filter(x=>x!==i)
+          put(e.target.checked?[...rest,i].sort((a,b)=>a-b):rest)
+        }}),name)))),
+    el('p',{class:'hint',text:'Boss 房必填：列表里的魂灯全亮才抵挡得住该 Boss 一击；只能选同区域带魂灯的房间，留空校验会报错。'}))
+}
 function renderInspector(){
   const panel=$('#inspector'),r=current()
   panel.replaceChildren(el('h2',{text:'属性 · 房间 '+room}))
@@ -182,6 +213,8 @@ function renderInspector(){
       v=>{if(v)r.reward=v;else delete r.reward;commit()})),
     field('魂灯',pick([['','无'],...current().platforms.map((a,i)=>[i,'石台 '+(i+1)])],r.shrine??'',
       v=>{if(v==='')delete r.shrine;else r.shrine=Number(v);commit()})),
+    // 魂灯庇护只有 Boss 房用得上；非 Boss 房仅在残留 ward（校验报错）时显示，方便清掉
+    r.type==='boss'||r.ward!==undefined&&r.ward!==null?wardEditor(r):'',
     field('隐藏互动',pick([['','无'],...SECRET_KINDS.map(k=>[k,KIND_TEXT[k]])],r.hiddenProp?r.hiddenProp.kind:'',
       v=>{if(!v)delete r.hiddenProp;else r.hiddenProp={kind:v,foe:v==='inscription'?Object.keys(draft.foes)[0]:undefined};commit()}),
       r.hiddenProp&&r.hiddenProp.kind==='inscription'
