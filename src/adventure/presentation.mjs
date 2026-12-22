@@ -7,7 +7,9 @@ import {drawHero} from './weapon.mjs'
 import {underlay} from './vfx.mjs'
 import {advice} from './contact.mjs'
 import {effects,belt} from './feedback.mjs'
-import {rooms,names,gates,goal,platforms,shrine,branchTarget} from './route.mjs'
+import {rooms,gates,goal,platforms,shrine,branchTarget,hiddenProp} from './route.mjs'
+import {veilBack,veilProps,veilFront,veilNotes,veilHud,enemyTitle} from './veil-fx.mjs'
+import {PEEK} from './veil.mjs'
 import {close} from './game.mjs'
 
 const gold='#ebd5a2'
@@ -61,7 +63,7 @@ function interfaceLayer(ctx,w){
   text(ctx,w.ward?'魂灯庇护':'魂灯',106,55,'#b7d5d3',11,'left')
   if(e){
     bar(ctx,925,e.hp/e.maxHp,'#ef6664',true)
-    text(ctx,names[e.type]+(e.type==='boss'?'    '+(e.phase===2?'Ⅱ':'Ⅰ'):''),902,21,'#ffe0cd',13,'right')
+    text(ctx,enemyTitle(w,e.type)+(e.type==='boss'?'    '+(e.phase===2?'Ⅱ':'Ⅰ'):''),902,21,w.veil.index>=PEEK?'#e4c6ff':'#ffe0cd',13,'right')
     text(ctx,Math.ceil(e.hp)+' / '+e.maxHp,740,21,'#eed4c0',12,'left')
   }
   ctx.shadowColor='#000';ctx.shadowBlur=6
@@ -73,11 +75,16 @@ function interfaceLayer(ctx,w){
   for(const x of [372,588])diamond(ctx,x,28,3,gold,true)
   ctx.shadowBlur=0
   belt(ctx,w)
+  veilHud(ctx,w)
   const near=!e&&gates(w.room,p).find(g=>close(w,g))
   const altar=shrine(w.room)
   const lamp=altar&&!e&&close(w,altar)&&!p.lamps.includes(w.room)
+  const rest=altar&&!e&&close(w,altar)&&p.lamps.includes(w.room)
+  const secret=!e&&w.veil.index>=PEEK?hiddenProp(w.room):null
+  const hidden=secret&&close(w,secret)&&(secret.kind==='inscription'||!p.pickups.includes(w.room))?secret:null
   const object=branchTarget(w.room,p,a=>close(w,a))
-  const instruction=object?'F  ·  '+object.label:lamp?'F  ·  点亮魂灯':near?(near.lock||'F  ·  '+near.label):
+  const instruction=object?'F  ·  '+object.label:lamp?'F  ·  点亮魂灯并休息':rest?'F  ·  休息 · 疯狂降至 35，清除诅咒':
+    hidden?'F  ·  '+hidden.label:near?(near.lock||'F  ·  '+near.label):
     e?(e.type==='guard'||e.type==='boss'?'正面有甲 · 蓄力或绕背':'近战补弹 · 留意金环'):'F  ·  交互'
   text(ctx,goal(w.room,p),480,510,'#faf1d5')
   text(ctx,advice(w)||instruction,933,510,e?.parryOpen?'#ffe682':'#b7dcd9',14,'right')
@@ -113,16 +120,20 @@ export function titleArt(ctx,w,art,t){
 export function paintGame(ctx,w,art,{debug=false,still=false,hud=true}={}){
   ctx.save()
   if(!drawPlate(ctx,w,art,false,still))drawScenery(ctx,w)
+  veilBack(ctx,w,still)
   const shake=still||debug?0:Math.min(3,w.stop||0)
   ctx.save()
   if(shake)ctx.translate(Math.sin(shake*8)*shake,Math.cos(shake*6)*shake*.55)
   drawTerrain(ctx,w,platforms(w.room),w.knight?[]:gates(w.room,w.progress),art)
+  veilProps(ctx,w)
   underlay(ctx,w)
   if(w.knight)drawEnemy(ctx,w,art)
   drawHero(ctx,w,drawActor)
+  veilFront(ctx,w)
   ctx.restore()
   if(!hud){ctx.restore();return}
   effects(ctx,w,debug)
+  veilNotes(ctx,w)
   if(w.tick-w.litAt<90){
     text(ctx,w.progress.lamps.length===3?'魂灯齐明 · 终战可抵挡一次伤害':'魂灯点亮 · '+w.progress.lamps.length+' / 3',480,242,'#ffedbf',20)
   }

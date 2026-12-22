@@ -118,7 +118,23 @@
   },
   "madness": {
     "initial": 25, "cap": 100,
-    "shot": 2, "failedParry": 6, "parry": 1, "eliteExecute": -15
+    "stages": [
+      { "id": "lucid", "name": "清醒", "min": 0 },
+      { "id": "whisper", "name": "低语", "min": 25 },
+      { "id": "peek", "name": "窥视", "min": 50 },
+      { "id": "sunk", "name": "沉沦", "min": 75 }
+    ],
+    "shot": 2, "special": 5, "failedParry": 6, "parry": 1,
+    "execute": -12, "eliteExecute": -15, "eliteKill": -5, "sedative": -20,
+    "meleeHit": -1, "meleeCooldown": 90,
+    "gaze": { "perSecond": 5, "cap": 74 },
+    "rest": { "to": 35 },
+    "gun": {
+      "whisperDamage": 0.05, "parryWindow": 0.15, "sunkDamageTaken": 0.15, "executeRelief": 0.75,
+      "echoDamage": 12, "failRecovery": 8
+    },
+    "witness": { "burstTicks": 180, "damageMul": 1.5, "dropTo": 60, "shotMul": 3 },
+    "curses": { "frail": 0.2, "lure": { "damage": 8, "life": 120, "speed": 2.8 }, "numb": 0.5 }
   },
   "presentation": {
     "hero": ["hero_idle", "hero_run1", "hero_run2", "hero_strike", "hero_hurt"],

@@ -39,6 +39,31 @@ export function aim(w){
   if(e.state==='act')return '过晚'
   return '射击'
 }
+// 敌人与回声来袭共用同一条受击路径：沉沦 +15%、脆弱诅咒 +20% 在 w.veil.taken 里预先算好；见证爆发期间无敌。
+export function hurtHero(w,dmg,kb,fromX){
+  const h=w.hero
+  if(w.tick<h.invulnerableUntil||w.witnessUntil>w.tick)return false
+  if(w.ward){
+    w.ward=false
+    w.wardBreak=w.tick
+    h.invulnerableUntil=w.tick+45
+    w.events.push('ward')
+    return false
+  }
+  h.hp=Math.max(0,h.hp-Math.round(dmg*(w.veil?.taken??1)))
+  h.invulnerableUntil=w.tick+45
+  h.vx=kb*40*(h.x>=fromX?1:-1)
+  w.events.push('hurt')
+  return true
+}
+export function weaknessOpen(w){
+  const e=w.knight,h=w.hero
+  if(!e||e.hp<=0)return false
+  const behind=(h.x-e.x)*e.facing<0
+  if(e.type==='hound')return e.state==='rec'
+  if(e.type==='seer')return e.state==='wind'
+  return e.state==='rec'||behind
+}
 export function advice(w){
   const e=w.knight,s=w.wp
   if(!e)return null

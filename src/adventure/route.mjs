@@ -1,9 +1,13 @@
 export const rooms=['教会外墙','无名墓园','破碎回廊','祈祷高塔','悬钟桥','断誓大厅','沉钟水窖','白烬书库']
 export const enemies=[null,'hound','guard','seer',null,'boss',null,null]
 export const names={hound:'灰烬猎犬',guard:'守墓重卫',seer:'凝视者',boss:'断誓骑士'}
+// 窥视阶段才显露的真名与真实弱点；铭文读过后永久记录在 truenames。
+export const trueNames={hound:'噬钟犬 · 瓦尔',guard:'守墓人 · 欧列格',seer:'空瞳 · 塞拉菲',boss:'断誓骑士 · 埃德蒙'}
+export const weaknesses={hound:'扑空后的后摇，背甲全开',guard:'收招与背身是唯一破绽',seer:'蓄光时本体无防',boss:'收招、背身，蓄力可破甲'}
+export const inscriptions={hound:'坟土之下，它咬住的第一口是钟绳。',guard:'他守的不是墓，是第十一份誓约。',seer:'她的眼睛留在钟里，人只是回声。',boss:'他斩断的誓言，仍握在另一只手里。'}
 export function progress(){
   return {key:false,wing:false,bridge:false,shortcut:false,cleared:[],lamps:[],
-    visited:[],pins:[],bells:0,archive:false,madness:0,cursed:false}
+    visited:[],pins:[],bells:0,archive:false,madness:0,cursed:false,curses:[],sedatives:0,truenames:[],pickups:[]}
 }
 const ledges=[
   [[365,595,196]],
@@ -15,7 +19,28 @@ const ledges=[
   [[90,310,318],[650,870,318],[371,589,205]],
   [[172,362,302],[587,823,210]]
 ]
+// 隐藏石台：只在窥视（疯狂 ≥50）时存在。全部可由地面或既有石台单跳到达，不参与主线可达性。
+const veiled=[
+  [[250,350,290]],
+  [[540,640,270]],
+  [[200,320,150]],
+  [[540,620,160]],
+  [[400,540,180]],
+  [],
+  [[420,540,120]],
+  [[60,160,130]]
+]
+// 隐藏石台上的互动：sedative 拾取镇定剂，inscription 读取该敌种的真名铭文。
+const hiddenKinds=['sedative','inscription','inscription','sedative','inscription',null,'sedative','inscription']
+const hiddenFoes=[null,'hound','guard',null,'seer',null,null,'boss']
 export const platforms=id=>ledges[id].map(([left,right,y])=>({left,right,y}))
+export const hiddenLedges=id=>(veiled[id]||[]).map(([left,right,y])=>({left,right,y,hidden:true}))
+export function hiddenProp(id){
+  const kind=hiddenKinds[id]
+  if(!kind)return null
+  const [left,right,y]=veiled[id][0]
+  return {x:(left+right)/2,y,kind,foe:hiddenFoes[id],label:kind==='sedative'?'拾取镇定剂':'读真名铭文'}
+}
 function anchor(room,index){
   const [left,right,y]=ledges[room][index]
   return {x:(left+right)/2,y}

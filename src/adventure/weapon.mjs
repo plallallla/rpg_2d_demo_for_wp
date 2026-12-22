@@ -1,5 +1,6 @@
 import {weaponLight} from './vfx.mjs'
 import {body,intersects,strike,aim} from './contact.mjs'
+import {onShot,onExecute,onMeleeHit} from './veil.mjs'
 // 冒险模式武器：三套动作 / 蓄力 / 短铳枪反处决 / 回弹 / 残影，以及主角绘制。
 const L = 4, HV = 8, P = 16, TAU = Math.PI * 2, GY = 450, EXEC_REACH = 100, MAX_AMMO = 6;
 const cl = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -47,22 +48,24 @@ function pose(w, s, k, ph) {
   return { ang, ext, lean, crouch, aim };
 }
 
-function activeHit(w, s, k, e, f, a) {
-  const h = w.hero;
+function activeHit(w, s, k, e, f, a, c) {
+  const h = w.hero, dealt = w.veil?.dealt ?? 1;
   if (a === 'fire') {
     h.vx = -f * 280;
     fx(s, 'muzzle', h.x + f * 34, h.y - 46, f, 15, 7);
     if (e && e.hp > 0 && (e.x - h.x) * f > 0 && Math.abs(e.x - h.x) <= 230 && Math.abs(e.y - h.y) < 70) {
-      e.hp -= s.dat[3];
+      // 疯狂倍率在扣扳机的瞬间快照，弹道飞行期间的变化不影响这一枪。
+      e.hp -= Math.round(s.dat[3] * (s.mul ?? 1));
       w.events.push('hit'); fx(s, 'spark', e.x, e.y - 46, f, 15, 9);
     }
   } else if (a === 'exec') {
     if (e && e.hp > 0) {
-      w.ammo=Math.min(MAX_AMMO,w.ammo+2); e.hp -= 65; e.stunUntil = w.tick + 40; h.hp = Math.min(100, h.hp + 4);
+      w.ammo=Math.min(MAX_AMMO,w.ammo+2); e.hp -= Math.round(65 * dealt); e.stunUntil = w.tick + 40; h.hp = Math.min(100, h.hp + 4);
+      onExecute(w, c, e.type !== 'hound');
       w.events.push('hit'); fx(s, 'burst', e.x, e.y - 48, f, 62, 20);
     }
   } else if (a[0] === 'l' || a === 'heavy') {
-    const ch = s.charged, dmg = Math.round(s.dat[3] * (ch ? k.cmul : 1)), reach = k.reach * (ch ? 1.15 : 1);
+    const ch = s.charged, dmg = Math.round(s.dat[3] * (ch ? k.cmul : 1) * dealt), reach = k.reach * (ch ? 1.15 : 1);
     if(s.t===s.dat[0]){
     w.events.push({blade:'knife',great:'claymore',spear:'lance'}[w.weapon]||'swing');
     fx(s, 'slash', h.x, h.y - 42, f, reach, k.thrust?8:12);
@@ -75,6 +78,7 @@ function activeHit(w, s, k, e, f, a) {
       const armoured = (e.type==='boss'||e.type==='guard') && e.state!=='rec' &&
         e.stunUntil<=w.tick && (h.x-e.x)*e.facing>=0 && !ch;
       e.hp -= armoured?Math.ceil(dmg*.45):dmg;
+      onMeleeHit(w, c);
       w.credit=((w.credit||0)+1)%3;
       if(!w.credit)w.ammo=Math.min(MAX_AMMO,w.ammo+1);
       w.events.push('hit'); fx(s, 'spark', e.x, e.y - 46, f, 26, 12);
@@ -83,7 +87,7 @@ function activeHit(w, s, k, e, f, a) {
   }
 }
 
-export function updateWeapon(w, input) {
+export function updateWeapon(w, input, c) {
   if (!w.wp) w.wp = { act: 'idle', dat: null, t: 0, chain: 0, cd: 0, open: 0, n: 1, hit: true, next: false,
     charged: false, p: null, trail: [], fx: [] };
   const s = w.wp, h = w.hero, e = w.knight, k = WPN[w.weapon] || WPN.blade;
@@ -111,7 +115,9 @@ export function updateWeapon(w, input) {
     } else if (pr & P) {
       w.feedback=aim(w)
       w.feedbackUntil=w.tick+32
-      if(w.feedback==='弹反'){                                   // 枪反
+      // 枪反 > 枪反失败(敌人蓄势但错过金环) > 强化射击 > 普通开枪
+      const kind=w.feedback==='弹反'?'parry':w.feedback==='过早'||w.feedback==='过晚'?'failed':w.empowerShot?'special':'shot'
+      if(kind==='parry'){                                   // 枪反
         start(s, k, 'parry', [3, 3, 12, 0], false);
         e.executeUntil=e.stunUntil=w.tick+60; w.ammo--;
         if(w.progress?.archive&&w.refundedAt===undefined){
@@ -120,8 +126,14 @@ export function updateWeapon(w, input) {
         }
         h.vx = -f * 190; w.events.push('parry');
         fx(s, 'ring', (e.x + h.x) / 2, h.y - 48, f, 36, 16);
-      } else if (w.ammo > 0) { w.ammo--; start(s, k, 'fire', [4, 1, 10, 3], false); w.events.push('pistol'); }
+      } else if (w.ammo > 0) {
+        start(s, k, 'fire', [4, 1, 10, 3], false)
+        s.mul=(w.veil?.gun??1)*(w.veil?.dealt??1)
+        if(kind==='special')w.empowerShot=false
+        w.ammo--; w.events.push('pistol');
+      }
       else { s.cd = 14; fx(s, 'click', h.x + f * 28, h.y - 46, f, 6, 10); }
+      if(w.feedback!=='空仓 · 近战补弹')onShot(w,c,kind)
     } else if ((pr & L) || (s.next && a[0] === 'l')) {             // 连段
       const nx = a[0] === 'l' && s.chain + 1 < k.chain.length ? s.chain + 1 : 0;
       s.chain = nx; start(s, k, 'l' + (nx + 1), k.chain[nx], false);
@@ -136,7 +148,7 @@ export function updateWeapon(w, input) {
   const ph2 = phaseOf(s);
   if (s.act !== 'idle' && s.act !== 'charge' && ph2 === 1 && (!s.hit||s.act==='heavy'||s.act[0]==='l')) {
     if(s.act==='fire'||s.act==='exec'||s.act==='parry')s.hit=true;
-    activeHit(w, s, k, alive ? e : null, h.facing, s.act);
+    activeHit(w, s, k, alive ? e : null, h.facing, s.act, c);
   }
 
   s.p = pose(w, s, k, ph2);

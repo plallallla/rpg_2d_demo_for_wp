@@ -1,5 +1,5 @@
-// 位约定：jump=1 dash=2 light=4 heavy=8 shoot=16；左右方向键移到 32/64，避免与动作位冲突
-const bindings={KeyQ:16,Mouse3:16,KeyF:128,KeyE:256,KeyV:512,KeyA:32,ArrowLeft:32,KeyD:64,ArrowRight:64,Space:1,ShiftLeft:2,ShiftRight:2,KeyJ:4,Mouse0:4,KeyK:8,Mouse2:8}
+// 位约定：jump=1 dash=2 light=4 heavy=8 shoot=16 sedative=1024；左右方向键移到 32/64，避免与动作位冲突
+const bindings={KeyQ:16,Mouse3:16,KeyF:128,KeyE:256,KeyV:512,KeyC:1024,KeyA:32,ArrowLeft:32,KeyD:64,ArrowRight:64,Space:1,ShiftLeft:2,ShiftRight:2,KeyJ:4,Mouse0:4,KeyK:8,Mouse2:8}
 export function bindInput(active,element=document.querySelector('canvas')){
   const keys=new Set()
   let held=0,pressed=0,released=0

@@ -7,6 +7,7 @@ import {progress,rooms,togglePin} from './route.mjs'
 import {drawAtlas} from './atlas.mjs'
 import {soundBank} from './soundbank.mjs'
 import {readSave,writeSave,clearSave} from './save.mjs'
+import {CURSES} from './veil.mjs'
 import {openWardrobe,editWardrobe,commitWardrobe,drawWardrobe} from './wardrobe.mjs'
 import {bindInput} from '../platform/input.js'
 import {clock} from '../platform/clock.mjs'
@@ -93,6 +94,7 @@ function start(retry=false){
     clearSave(storage)
     w=enter(c,progress(),0,'blade',w.build)
   }else if(mode==='lost'||retry){
+    // 复活：疯狂回落至 25，诅咒保留直到存档点休息
     if(mode==='lost')w.progress.madness=25
     w=enter(c,w.progress,w.room,w.weapon,w.build)
   }
@@ -131,7 +133,9 @@ function gearKey(code){
   editWardrobe(outfit,code,c)
   paint()
 }
-const saveEvents=new Set(['portal','reward','pickup','winch','archive','low','mid','high','wrong','witness'])
+const saveEvents=new Set(['portal','reward','pickup','winch','archive','low','mid','high','wrong','witness','rest','sedative','veil-up','veil-down'])
+// 疯狂系统事件借用现有音源：升阶、见证、回声、镇定、休息
+const soundOf={'veil-up':'peek','veil-down':'click','echo':'hit','sedative':'click','rest':'reward'}
 let lastTitle=0
 function frame(now){
   if(mode==='play'){
@@ -140,7 +144,7 @@ function frame(now){
       const old=w.room
       w=stepRoom(w,input.sample(),c)
       if(old!==w.room){music.setRoom(w.room);syncAudio()}
-      w.events.forEach(audio)
+      w.events.forEach(id=>audio(soundOf[id]??id))
       if(w.events.some(id=>saveEvents.has(id))||w.swapAt===w.tick-1&&!w.stop)checkpoint()
     })
     paint()
@@ -172,7 +176,18 @@ async function boot(){
   new ResizeObserver(resize).observe(canvas)
   button.disabled=false;button.textContent='开始冒险'
   continuation=readSave(storage,c)
-  if(continuation){
+  // QA 入口：?play=<room>&madness=<n>&curses=numb,lure,frail&sedatives=<n>&wing=1 直接进入指定疯狂状态
+  const qa=new URLSearchParams(location.search)
+  if(qa.has('play')){
+    const p=progress()
+    p.madness=Math.min(100,Number(qa.get('madness'))||0)
+    p.curses=(qa.get('curses')??'').split(',').filter(id=>CURSES.some(x=>x.id===id))
+    p.cursed=p.curses.length>0
+    p.sedatives=Math.min(9,Number(qa.get('sedatives'))||0)
+    if(qa.has('wing'))p.wing=true
+    continuation={p,room:Math.min(rooms.length-1,Number(qa.get('play'))||0),weapon:qa.get('weapon')||'blade',build}
+    start()
+  }else if(continuation){
     button.textContent='继续冒险'
     $('#note').textContent='上次到达 · '+rooms[continuation.room]
     $('#fresh').hidden=false

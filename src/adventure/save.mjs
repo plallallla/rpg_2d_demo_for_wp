@@ -1,5 +1,6 @@
 // 冒险模式存档：只记录探索进度与配装，不记录战斗中间帧。
-import {rooms, enemies, bells, gates, progress, reward, shrine} from './route.mjs'
+import {rooms, enemies, bells, gates, progress, reward, shrine, trueNames, hiddenProp} from './route.mjs'
+import {CURSES} from './veil.mjs'
 import {weapons} from './game.mjs'
 import {resolveBuild, family} from '../sim/build.mjs'
 
@@ -12,6 +13,9 @@ const KEEPABLE = ALL.filter(id => enemies[id] && id !== BOSS)
 const SHRINES = ALL.filter(id => shrine(id))
 const MAX_BELLS = bells.length
 const DEFAULT_WEAPON = Object.keys(weapons)[0]
+const CURSE_IDS = CURSES.map(x => x.id)
+const TRUE_NAMES = Object.keys(trueNames)
+const SEDATIVE_ROOMS = ALL.filter(id => hiddenProp(id)?.kind === 'sedative')
 
 export const saveKey = (version = SAVE_VERSION) => `${GAME}.save.v${version}`
 export const backupKey = (version = SAVE_VERSION) => `${GAME}.save.v${version}.bak`
@@ -58,6 +62,13 @@ function pinList(value, visited) {
   return out
 }
 
+function wordList(value, allowed) {
+  if (!Array.isArray(value)) return []
+  const out = []
+  for (const item of value) if (allowed.includes(item) && !out.includes(item)) out.push(item)
+  return out
+}
+
 // 用 route 自己的门锁做可达性判定，避免读档跳关。
 function reachable(p) {
   const seen = new Set([0])
@@ -101,7 +112,13 @@ function normalize(raw, madnessDefault) {
   p.shortcut = src.shortcut === true
   p.archive = src.archive === true
   p.bells = intIn(src.bells, 0, MAX_BELLS, 0)
-  p.cursed = src.cursed === true
+  // 诅咒只认已知 id；旧档只有 cursed:true 没有明细，补最轻的一档。
+  p.curses = wordList(src.curses, CURSE_IDS)
+  if (src.cursed === true && !p.curses.length) p.curses.push(CURSES[0].id)
+  p.cursed = p.curses.length > 0
+  p.sedatives = intIn(src.sedatives, 0, 9, 0)
+  p.truenames = wordList(src.truenames, TRUE_NAMES)
+  p.pickups = roomList(src.pickups, SEDATIVE_ROOMS) ?? []
   // 重放奖励：清过墓园/高塔却丢了钥匙或翼印的档会卡死，这里补回。
   for (const id of roomList(src.cleared, KEEPABLE) ?? []) reward(id, p)
   p.lamps = roomList(src.lamps, SHRINES) ?? []

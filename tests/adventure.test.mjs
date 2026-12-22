@@ -20,7 +20,9 @@ test('魂灯均可用跳跃点亮，点亮不重复，三盏仅抵挡终战第�
     stepRoom(w,input(128),c)
     assert.ok(w.events.includes('pickup'))
     stepRoom(w,input(128),c)
-    assert.deepEqual(w.events,[])
+    // 已点亮的魂灯不再重复点亮，但作为存档点可以休息
+    assert.ok(!w.events.includes('pickup'))
+    assert.ok(w.events.includes('rest'))
     assert.equal(enter(c,p,5).ward,room===4)
   }
   assert.deepEqual(p.lamps,[1,3,4])

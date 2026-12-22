@@ -47,7 +47,8 @@ function stored(s, key = saveKey()) {
 
 test('roundtrip 保留进度、房间、武器与配装，且重复读取一致', () => {
   const s = storage()
-  const w = world(3, {...BASE, cleared: [1, 3], lamps: [1], pins: ['1'], madness: 40, cursed: true},
+  const w = world(3, {...BASE, cleared: [1, 3], lamps: [1], pins: ['1'], madness: 40, curses: ['frail'], cursed: true,
+    sedatives: 2, truenames: ['hound'], pickups: [0]},
     'spear', '游隼', 'wood')
   const pBefore = JSON.stringify(w.progress)
   assert.equal(writeSave(s, w), true)
@@ -68,7 +69,7 @@ test('存档只写进度与配装，不写战斗中间帧', () => {
   assert.equal(rec.v, SAVE_VERSION)
   assert.deepEqual(Object.keys(rec).sort(), ['gear', 'p', 'room', 'surface', 'v', 'weapon'])
   assert.deepEqual(Object.keys(rec.p).sort(),
-    ['archive', 'bells', 'bridge', 'cleared', 'cursed', 'key', 'lamps', 'madness', 'pins', 'shortcut', 'visited', 'wing'])
+    ['archive', 'bells', 'bridge', 'cleared', 'cursed', 'curses', 'key', 'lamps', 'madness', 'pickups', 'pins', 'sedatives', 'shortcut', 'truenames', 'visited', 'wing'])
 
   // 还没接 madness 的世界：不写死 0，留给读档按配置补初值。
   const oldWorld=world(2, {key: true})

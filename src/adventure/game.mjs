@@ -1,18 +1,31 @@
 import {separate} from './contact.mjs'
 import {createWorld} from '../sim/world.mjs'
 import {stepMotion} from '../sim/motion.mjs'
-import {enemies,gates,travel,platforms,reward,shrine,bells,lectern,branchTarget} from './route.mjs'
+import {enemies,gates,travel,platforms,hiddenLedges,hiddenProp,reward,shrine,bells,lectern,branchTarget} from './route.mjs'
 import {createEnemy,updateEnemy} from './enemy.mjs'
 import {updateWeapon} from './weapon.mjs'
+import {syncVeil,advanceVeil,useSedative,onKill,rest,PEEK} from './veil.mjs'
 
 export const weapons={blade:'快刀',great:'重剑',spear:'长枪'}
+// 精英：处决降疯更多，非处决击杀也降疯
+export const elite=type=>type!=='hound'
+// 窥视起隐藏石台进入碰撞；外侧绞盘拉起的吊桥会把首层石台向右延长
+export function layout(w,c){
+  const shown=w.veil.index>=PEEK
+  w.physics.room.oneWay=[...platforms(w.room),...(shown?hiddenLedges(w.room):[])]
+  if(w.room===0&&w.progress.bridge)w.physics.room.oneWay[0].right=667
+}
 export function enter(c,p,room,weapon='blade',build){
   const w=createWorld(c,build)
   if(!p.visited.includes(room))p.visited.push(room)
   w.hero.x=235
   w.knight=enemies[room]&&!p.cleared.includes(room)?createEnemy(enemies[room]):null
-  return Object.assign(w,{ward:room===5&&p.lamps.length===3,room,weapon,ammo:6,events:[],progress:p,airJump:false,
-    physics:{...c,room:{...c.room,oneWay:platforms(room)}}})
+  Object.assign(w,{ward:room===5&&p.lamps.length===3,room,weapon,ammo:6,events:[],progress:p,airJump:false,
+    echoes:[],empowerShot:false,
+    physics:{...c,room:{...c.room,oneWay:[]}}})
+  syncVeil(w,c)
+  layout(w,c)
+  return w
 }
 export function close(w,g){
   return Math.abs(w.hero.x-g.x)<65&&Math.abs(w.hero.y-g.y)<20&&w.hero.grounded
@@ -41,8 +54,9 @@ export function stepRoom(w,i,c){
     return w
   }
   if(w.pending){i={...i,pressed:i.pressed|w.pending};w.pending=0}
-  const prevFacing=h.facing,ground=h.grounded,enemy=w.knight,oldHP=enemy?.hp
+  const prevFacing=h.facing,ground=h.grounded,enemy=w.knight,oldHP=enemy?.hp,tier=w.veil.index
   w.attackBox=w.dangerBox=null
+  if(i.pressed&1024)useSedative(w,c)
   if(i.pressed&256){w.swapUntil=w.tick+24;w.switchTo=null}
   if(w.swapUntil>w.tick&&(!w.wp||w.wp.act==="idle")){
     w.swapUntil=0;w.swapAt=w.tick;w.events.push("click")
@@ -71,27 +85,33 @@ export function stepRoom(w,i,c){
     w.touchdown={x:h.x,y:h.y,at:w.tick,life:14}
   }
   separate(w,'hero')
-  updateWeapon(w,i)
+  updateWeapon(w,i,c)
   if(h.facing!==prevFacing){w.turnAt=w.tick;w.turnFrom=prevFacing}
   if(w.knight){
     if(w.knight.hp>0)updateEnemy(w)
     separate(w,'enemy')
+  }
+  advanceVeil(w,i,c)
+  if(w.veil.index!==tier)layout(w,c)
+  if(w.events.includes('hurt')){w.hurtAt=w.tick;w.stop=3}
+  if(w.events.includes('parry')||w.events.includes('ward')){w.parryAt=w.tick;w.stop=5}
+  if(w.knight){
     if(enemy.hp<oldHP){
       w.damage={at:w.tick,x:enemy.x,y:enemy.y,amount:oldHP-Math.max(0,enemy.hp)}
       w.stop=w.weapon==='great'?4:2
     }
-    if(w.events.includes('hurt')){w.hurtAt=w.tick;w.stop=3}
-    if(w.events.includes('parry')||w.events.includes('ward')){w.parryAt=w.tick;w.stop=5}
     if(h.hp<=0)w.result='lost'
     else if(w.knight.hp<=0){
       w.ashes={x:enemy.x,y:enemy.y,at:w.tick,life:42}
       w.rewardAt=w.tick
       reward(w.room,p)
+      onKill(w,c,elite(enemy.type),w.wp.act==='exec'&&w.wp.hit)
       w.events.push('reward')
       w.knight=null
       if(w.room===5)w.result='won'
     }
-  }else{
+  }else if(h.hp<=0)w.result='lost'
+  if(!w.result&&!w.knight){
     // Accept an interaction tapped just before landing at the destination.
     if(i.pressed&128)w.interactUntil=w.tick+12
     if(w.tick<w.interactUntil){
@@ -101,11 +121,21 @@ export function stepRoom(w,i,c){
         w.interactUntil=0
       }
       const altar=shrine(w.room)
-      if(altar&&close(w,altar)&&!p.lamps.includes(w.room)){
-        p.lamps.push(w.room)
+      if(altar&&close(w,altar)){
         w.interactUntil=0
-        w.litAt=w.tick
-        w.events.push('pickup')
+        if(!p.lamps.includes(w.room)){p.lamps.push(w.room);w.litAt=w.tick;w.events.push('pickup')}
+        // 存档点休息：回满生命、疯狂降至 35、清除诅咒
+        rest(w,c)
+      }
+      const secret=hiddenProp(w.room)
+      if(secret&&w.veil.index>=PEEK&&close(w,secret)){
+        w.interactUntil=0
+        if(secret.kind==='sedative'&& !p.pickups.includes(w.room)){p.pickups.push(w.room);p.sedatives++;w.events.push('pickup')}
+        else if(secret.kind==='inscription'){
+          if(!p.truenames.includes(secret.foe))p.truenames.push(secret.foe)
+          w.cardAt=w.tick;w.cardFoe=secret.foe
+          w.events.push('archive')
+        }
       }
       const g=gates(w.room,p).find(g=>close(w,g))
       if(g)w.interactUntil=0
