@@ -79,6 +79,32 @@ B 打开配装面板（游戏暂停），选预设后仍可改任意单件，应
 - 敌人动作研究用真实的 `enter()` + `stepRoom()` 录制：站桩观察、远身游走、稳健枪反、连招压制四种脚本，配合清醒 / 低语 / 窥视 / 沉沦四个疯狂阶段。招式帧长、金环窗口、枪反耗弹、处决回血全部从录像帧里量出；疯狂阶段才解锁的招式（如回身咬、回声刃）在表中标注「疯狂 1 / 2」。时间轴可点击定位，空格播放，← / → 逐帧。
 - `field-data.mjs` 是纯计算层（拓扑、可达、路径、解锁表、层高、录制、帧分析），`fieldbook.mjs` 只负责 DOM 与画布。
 
+### 装备与余烬经济
+
+装备不再写在 `demo-v1.json` 里，而是独立的 [data/items.json](data/items.json)：18 个槽位（帽 / 面 / 外衣 / 披风 / 腰带 / 裤 / 鞋 / 袜 / 手套 / 颈 / 护符 / 左右戒 / 左右耳 / 鼻 / 舌 / 指甲）、65 件物品（每槽至多 3 件）、7 套预设（游隼 / 猎人 / 铁卫 / 冰面客 / 夜枭 / 驮工 / 素身）。`src/adventure/items.mjs` 负责校验、买卖与掉落；配装间（B）读同一张表，标题行显示当前余烬。
+
+- 余烬（`economy.currency`）跨局保留在浏览器 `localStorage['abyss.bag']`，与冒险存档分开。开局 30。
+- 击杀掉落：猎犬 2–5、重卫 6–12、凝视者 9–16、Boss 40–60，另有 40% 概率掉该敌人专属物品；右上弹「+ N 余烬」提示，专属物品直接进袋子。
+- 死亡：身上余烬全部掉在倒下的位置（同房可见一撮琥珀色余烬），袋子清零、装备保留；重试后走回原地自动回收。再次死亡前没捡回，就永远丢了（GDD §5.1）。
+- 商店（盲眼修女）尚未接入，`items.shopStock / buy` 已就位；`node tools/check-adventure.mjs` 会校验物品表。
+
+### 关卡编辑器
+
+[编辑器入口](http://127.0.0.1:8000/editor.html)（冒险 / 试炼 / 手札三页右上「关卡编辑器 ↗」）。左侧选房，画布拖平台中间移动、拖两端改宽窄，右侧面板改房名 / 敌人 / 门 / 机关 / 魂灯 / 秘密。**只读写 [data/rooms.json](data/rooms.json) 同格式**：导出下载 `rooms.json`，覆盖仓库文件即生效；导入可读取草稿。
+
+- `src/adventure/room-format.mjs` 内置同一份 `DEFAULT_ROOMS`，`route.mjs` 经 `compileRooms()` 读表；`check-adventure` 断言 `data/rooms.json` 与内置表逐字节等价、`validateRooms` 无错、160 个门状态可达且无死胡同。
+- 门条件 `{flag, not, bells, bellsBelow, cleared}`；钟按钮 `low/mid/high`；秘密 `sedative/inscription`。
+
+### 动画框架
+
+`src/adventure/anim.mjs` 把骨骼关键帧和图集 flipbook 统一到一个采样器：`defineClip` 定义片段（键 = 关节偏移 + 根位移，`loop` 标记循环），`sample(clip, tick)` 采样，`blend(a, b, u)` 混合；`defineFlip` / `frameAt` / `drawFlip` 按图集裁切播放。主角 12 个片段 `idle run jump fall flip land dash hurt light heavy execute aim`，`poses.mjs` 只消费 `heroClips()` 与 `sample()`，`weapon.drawHero` 签名不变。
+
+- [动画预览页](http://127.0.0.1:8000/anim-preview.html)：空格播放 / 暂停，← / → 切片段，↑ / ↓ 调速，B 骨骼名，G 残影，F 镜像，R 重播；右侧列出片段时长、关键帧时间轴和 hunter / foes 图集当前帧。
+
+### 战斗数据表
+
+敌人和武器的招式数值集中在 `data/demo-v1.json` 的 `moves` 块（[data/moves.json](data/moves.json) 是镜像，`check-v1` 保证三处一致），`src/adventure/moves.mjs` 用 10 种行为（`lunge strike sweep slam cleave wave shot volley echo leap`）解释每一条；`enemy.updateEnemy` 只读表、经 `runMove` 执行。新敌人和新武器只加数据不改代码；`veil:0/1/2` 仍是疯狂阶段解锁层级。
+
 ### 冒险美术
 
 [八场景合成预览](docs/nocturne.webp) · [资源目录](assets/nocturne/)。图鉴可切换房间和武器，拖时间条查看轻击及蓄力动作；演示与玩家存档分离。冒险 WebP 独立于训练场 SVG 和 WAV，不由 generate.py 覆盖。

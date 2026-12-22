@@ -6,25 +6,26 @@
 
 | 代理 | 任务 | 独占文件（可写） | 只读依赖 | 状态 | 报告要点 |
 |---|---|---|---|---|---|
-| A · 战斗数据驱动 | `enemy.MOVES` 与 `weapon.WPN` 迁出为数据表 + 行为种类；签名不变 | 新 `data/moves.json`、`src/adventure/moves.mjs`、`tests/moves.test.mjs`；可改 `src/adventure/enemy.mjs`、`src/adventure/weapon.mjs`、`tools/check-v1.mjs`（加校验） | `game.mjs` `contact.mjs` `veil.mjs` | 🔄 运行中 | 迁移前后 150 测试全过；招式表字段；未跑的检查 |
-| B · 动画框架 | 骨骼关键帧 + flipbook 统一采样器，主角片段库 | 新 `src/adventure/anim.mjs`、`tests/anim.test.mjs`；可改 `src/adventure/poses.mjs`、`src/adventure/art.mjs` | `weapon.mjs`（只读 drawHero 的用法） | 🔄 运行中 | 采样 API、片段清单、与现姿势的对应表 |
-| C · 关卡格式 + 编辑器 | 房间 / 平台 / 锚点数据外置；浏览器编辑器 | 新 `data/rooms.json`、`src/adventure/room-format.mjs`、`editor.html`、`src/adventure/editor.mjs`、`tests/rooms.test.mjs`；可改 `src/adventure/route.mjs`、`tools/check-adventure.mjs` | `game.mjs` `field-data.mjs` | 🔄 运行中 | rooms.json 格式、编辑器用法、基线 cmp |
-| D · 装备 / 物品 / 经济 | 18 槽位、≥60 物品、≥6 build，表驱动 | 新 `data/items.json`、`src/adventure/items.mjs`、`tests/items.test.mjs`；可改 `src/adventure/wardrobe.mjs` | `save.mjs` | 🔄 运行中 | 槽位 / 物品 / 预设 / 经济、页面接线建议 |
-| E · 武器 / 敌人 / Boss 内容 | 8 武器 / 12 敌人 / 3 Boss / AI 框架 | 待 A 合并后分配 | A 的 moves 框架 | 排队 | — |
+| E · 武器 / 敌人 / Boss 内容 + AI 框架 | 8 武器 / 12 敌人 / 3 Boss；选招权重 / 距离条件 / 连招链数据化 | 新 `data/bestiary.json`、`src/adventure/ai.mjs`、`tests/ai.test.mjs`；可改 `src/adventure/enemy.mjs`、`src/adventure/weapon.mjs`、`data/demo-v1.json` 的 `moves` 块、`data/moves.json`、`tools/check-v1.mjs` | `moves.mjs` `veil.mjs` `contact.mjs` `game.mjs` | 排队（本轮启动） | 新表字段、AI 框架接口、未跑的检查 |
+| F · 24 房间内容 | 主线 8 间保留，新增 16 间支线 / 试炼房，编辑器产出 | 新 `data/rooms-ext.json` 或直接改 `data/rooms.json` + `src/adventure/room-format.mjs` 的 `DEFAULT_ROOMS`（两者必须一致）、`tests/rooms.test.mjs`、`tests/fixtures/gates.golden.json`、`docs/tide-atlas.md` | `route.mjs` `editor.mjs` `check-adventure.mjs` | 排队（本轮启动） | 房间清单、门图 BFS 无死区、golden 基线变化说明 |
 | 主代理 | 合并、验收、文档、提交推送 | `docs/work/*`、`README.md`、各页面 html 导航、`tests/*` 合并修正 | 全部 | 🔄 | 见 acceptance.md |
 
-## 已完成（本阶段）
+## 已完成（P1，2026-12-22）
 
-| 代理 / 来源 | 任务 | 提交 |
-|---|---|---|
-| 主代理 | 疯狂与侵蚀系统 | 70d72e6 |
-| 主代理 | 钟楼试炼接管 | f829aa3 |
-| 前任代理 | 存档 / 配装 / 门图检查 | 044fde8 |
-| 主代理 | 猎人手札接管 | 04a003e |
+| 代理 / 来源 | 任务 | 提交 | 验收 |
+|---|---|---|---|
+| 代理 D | 装备 / 物品 / 经济数据表 | 393d15c | 11 项测试；`validateItems` 接入 check-adventure |
+| 代理 A | 战斗数据驱动 `moves.mjs` | 3669382 | 8 项测试；基线录制逐字节一致；迁移前后既有测试全过 |
+| 代理 C | 关卡格式 `room-format.mjs` + `editor.html` | 0b9627c | 16 项测试；160 个门状态不变；导出与 rooms.json 逐字节一致 |
+| 代理 B | 动画框架 `anim.mjs` + `anim-preview.html` | b7f2f03 | 11 项测试；`poses.mjs` 改走 `sample()`，`drawHero` 签名不变 |
+| 主代理 | 经济接线（掉落 / 死亡掉落点 / 回收 / 袋子持久化 / 配装间余烬） | be193d3 | 199 全过；headless Chrome 6 项通过（击杀 → +余烬；死亡 → 掉原地；走回回收） |
+| 主代理 | 导航登记编辑器、潮汐文档校正 | 38112f2 | — |
 
 ## 接口请求（等主代理处理）
 
-- B → 主代理：`anim.mjs` 完成后，由主代理把 `weapon.mjs` 的 `drawHero/stick` 切到 `anim.sample()`（避免与 A 同时改 `weapon.mjs`）。
-- A → 主代理：招式数值并入 `demo-v1.json` 的 `moves` 块（页面无需改动），`data/moves.json` 为镜像，由 check-v1 校验一致。
-- D → 主代理：`main.mjs` boot 里 `c=applyItems(c, await loadItems())`；经济掉落挂到 `game.mjs` 的 reward 结算（主代理做）。
-- C → 主代理：`editor.html` 需要在 `adventure.html` 导航与 README 登记，由主代理处理。
+（空。以下为已处理的记录）
+
+- ✅ B → 主代理：`poses.mjs` 已直接 import `anim.sample()`，`weapon.mjs` 的 `drawHero` 无需改动。
+- ✅ A → 主代理：招式数值在 `demo-v1.json` 的 `moves` 块，`data/moves.json` 为镜像，`check-v1` 校验三处一致。
+- ✅ D → 主代理：`main.mjs` boot 已 `applyItems`；掉落挂在 `reward` 事件上（`game.mjs` 未改）。
+- ✅ C → 主代理：`editor.html` 已登记到冒险 / 试炼 / 手札三页导航与 README。

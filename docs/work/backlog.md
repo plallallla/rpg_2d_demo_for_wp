@@ -12,22 +12,26 @@
 | 存档 / 配装 / 门图检查（前任代理遗留） | ✅ | 044fde8 | `save.mjs` `wardrobe.mjs` `tools/check-adventure.mjs` |
 | 推送远端 | ✅ | 16f14c2 | 2026-12-22 11:11 经代理 127.0.0.1:1082 重试成功，044fde8…16f14c2 已全部在 `origin/main`；后续推送继续用 `git -c http.proxy=http://127.0.0.1:1082 push origin main`，不改 git 配置、不 force push |
 
-## P1 框架（当前阶段）
+## P1 框架（已全部合并，2026-12-22）
+
+| 项 | 状态 | 提交 | 说明 |
+|---|---|---|---|
+| 文档：interfaces / backlog / swarm-status / acceptance | ✅ | 16f14c2 起 | 本文与同目录三份，每次合并后更新 |
+| A 战斗数据驱动框架 | ✅ | 3669382 | `moves.mjs` 10 种行为，表在 `c.moves` + `data/moves.json` 镜像；`enemy/weapon` 只改数据来源，签名不变；8 项测试 |
+| D 装备 / 物品 / 经济数据表 | ✅ | 393d15c | `data/items.json` 18 槽 / 65 物品 / 7 预设；`items.mjs` 校验、买卖、掉落；13 项测试 |
+| C 物理 / 关卡格式 + 浏览器关卡编辑器 | ✅ | 0b9627c | `room-format.mjs` + `data/rooms.json`；`editor.html` 拖拽 / 属性 / 导出；160 个门状态 golden 基线；16 项测试 |
+| B 动画 / 骨骼 + flipbook 框架 | ✅ | b7f2f03 | `anim.mjs` 统一采样器，12 个主角片段；`poses.mjs` 接入；预览页 `anim-preview.html`；11 项测试 |
+| 经济接线：掉落 / 死亡掉落点 / 回收 / 袋子持久化 | ✅ | be193d3 | `main.mjs` 读 `abyss.bag`；击杀掉余烬 + 40% 专属物品；死亡掉原地、走回回收、二次死亡丢失（GDD §5.1）；配装间显示余烬 |
+| 导航登记编辑器 / 潮汐文档校正 | ✅ | 38112f2 | 三页加「关卡编辑器 ↗」，编辑器加「返回冒险」 |
+
+## P2 内容（当前阶段）
 
 | 项 | 状态 | 负责人 / 文件 | 说明 |
 |---|---|---|---|
-| 文档：interfaces / backlog / swarm-status / acceptance | ✅ | 主代理 · docs/work/ | 本文与同目录三份 |
-| A 战斗数据驱动框架 | ⏳ | 代理 A · 新 `src/adventure/moves.mjs`、`data/moves.json`、`tests/moves.test.mjs`；可改 `enemy.mjs` `weapon.mjs` 的数据引用 | 渐进迁移：`enemy.MOVES` → `moves.mjs`，`weapon.WPN` → 数据；签名不变；现有 150 测试必须全过 |
-| B 动画 / 骨骼 + flipbook 框架 | ⏳ | 代理 B · 新 `src/adventure/anim.mjs`、`tests/anim.test.mjs`；可改 `poses.mjs` `art.mjs` | 骨骼关键帧与图集裁切统一到一个采样器；`drawHero` 签名不变；图鉴 `rehearsal.mjs` 继续可用 |
-| C 物理 / 关卡框架 + 浏览器关卡编辑器 | ⏳ | 代理 C · 新 `src/adventure/room-format.mjs`、`data/rooms.json`、`editor.html`、`src/adventure/editor.mjs`、`tests/rooms.test.mjs`；可改 `route.mjs`（只改数据来源） | A/B 合并后启动。编辑器产出与 `rooms.json` 同格式；`check-adventure.mjs` 登记新页面 |
-| D 装备 / 物品 / 经济 | ⏳ | 代理 D · 新 `data/items.json`、`src/adventure/items.mjs`；可改 `wardrobe.mjs` | A 合并后启动。18 槽位、≥60 物品、≥6 套 build；表驱动，沿用 `c` 数据约定 |
-
-## P2 内容
-
-| 项 | 状态 | 说明 |
-|---|---|---|
-| 8 把武器 / 12 种敌人 / 3 个 Boss / AI 框架 | ⏳ | 依赖 P1-A；敌人和 Boss 继续用 `MOVES` 形状 + veil 层级，AI 框架 = 选招权重 / 距离条件 / 连招链的数据化 |
-| 24 个房间 | ⏳ | 依赖 P1-C 房间格式；主线 8 间保留，支线与试炼房用编辑器产出 |
+| 8 把武器 / 12 种敌人 / 3 个 Boss / AI 框架 | 🔄 | 代理 E · 新 `data/bestiary.json`、`src/adventure/ai.mjs`、`tests/ai.test.mjs`；可改 `enemy.mjs` `weapon.mjs`、`demo-v1.json` moves 块、`data/moves.json`、`check-v1.mjs` | 敌人和 Boss 继续用 moves 表形状 + veil 层级；AI 框架 = 选招权重 / 距离条件 / 连招链的数据化；现有 199 测试必须全过 |
+| 24 个房间 | 🔄 | 代理 F · `room-format.mjs` 的 `DEFAULT_ROOMS` + `data/rooms.json`、`tests/rooms.test.mjs`、`tests/fixtures/gates.golden.json`、`docs/tide-atlas.md` | 主线 8 间保留，新增 16 间支线 / 试炼房；编辑器导出；BFS 无死区 |
+| 商店 NPC 盲眼修女（余烬消耗点） | ⏳ | 待 E / F 合并后分配 | `items.shopStock / buy` 已就位；需要 NPC 绘制、交互 F、面板；弹药 / 镇定剂 / 防具作为消耗点 |
+| 试炼页接装备表（`applyItems`）与可选经济 | ⏳ | 主代理 | `trials.html` 目前用原始 `demo-v1.json` 的 build 表；接 `items.json` 后与冒险一致 |
 
 ## P3 / P4
 
