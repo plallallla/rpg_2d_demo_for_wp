@@ -7,7 +7,7 @@ import {drawHero} from './weapon.mjs'
 import {underlay} from './vfx.mjs'
 import {advice} from './contact.mjs'
 import {effects,belt} from './feedback.mjs'
-import {rooms,gates,goal,platforms,shrine,branchTarget,hiddenProp} from './route.mjs'
+import {rooms,gates,goal,platforms,shrine,branchTarget,hiddenProp,wardOf} from './route.mjs'
 import {veilBack,veilProps,veilFront,veilNotes,veilHud,enemyTitle} from './veil-fx.mjs'
 import {PEEK} from './veil.mjs'
 import {foe,isBoss} from './ai.mjs'
@@ -60,8 +60,12 @@ function interfaceLayer(ctx,w){
   bar(ctx,35,w.hero.hp/100,'#49cdbc')
   text(ctx,'猎人',57,21,'#fff2da',13,'left')
   text(ctx,Math.max(0,w.hero.hp)+' / 100',220,21,'#fffae6',12,'right')
-  for(let i=0;i<3;i++)diamond(ctx,62+16*i,51,4.3,i<p.lamps.length?'#8bfbe2':'#b7ad91',i<p.lamps.length)
-  text(ctx,w.ward?'魂灯庇护':'魂灯',106,55,'#b7d5d3',11,'left')
+  // 魂灯槽按本区 Boss 的 ward 表画：点亮几盏、还差几盏，一眼可见
+  const ward=wardOf(w.room),lit=ward.filter(id=>p.lamps.includes(id)).length
+  if(ward.length){
+    for(let i=0;i<ward.length;i++)diamond(ctx,62+16*i,51,4.3,i<lit?'#8bfbe2':'#b7ad91',i<lit)
+    text(ctx,w.ward?'魂灯庇护':'魂灯',62+16*ward.length+12,55,'#b7d5d3',11,'left')
+  }
   if(e){
     bar(ctx,925,e.hp/e.maxHp,'#ef6664',true)
     // 敌名：路线表的 names / trueNames，未登记的新敌人回退到图鉴 name；Boss 显示阶段
@@ -88,7 +92,8 @@ function interfaceLayer(ctx,w){
   const instruction=object?'F  ·  '+object.label:lamp?'F  ·  点亮魂灯并休息':rest?'F  ·  休息 · 疯狂降至 35，清除诅咒':
     hidden?'F  ·  '+hidden.label:near?(near.lock||'F  ·  '+near.label):
     e?((e.armour??(e.type==='guard'||e.type==='boss'))?'正面有甲 · 蓄力或绕背':'近战补弹 · 留意金环'):'F  ·  交互'
-  text(ctx,goal(w.room,p),480,510,'#faf1d5')
+  // 目标文案放右下第二行：左侧 484–518 是 8 格装备栏，居中会被盖住
+  text(ctx,goal(w.room,p),933,528,'#faf1d5',12,'right')
   text(ctx,advice(w)||instruction,933,510,e?.parryOpen?'#ffe682':'#b7dcd9',14,'right')
   ctx.restore()
 }
@@ -137,7 +142,8 @@ export function paintGame(ctx,w,art,{debug=false,still=false,hud=true}={}){
   effects(ctx,w,debug)
   veilNotes(ctx,w)
   if(w.tick-w.litAt<90){
-    text(ctx,w.progress.lamps.length===3?'魂灯齐明 · 终战可抵挡一次伤害':'魂灯点亮 · '+w.progress.lamps.length+' / 3',480,242,'#ffedbf',20)
+    const ward=wardOf(w.room),done=ward.filter(id=>w.progress.lamps.includes(id)).length
+    text(ctx,!ward.length?'魂灯点亮':done>=ward.length?'魂灯齐明 · 本区首领可抵挡一次伤害':'魂灯点亮 · '+done+' / '+ward.length,480,242,'#ffedbf',20)
   }
   if(w.tick-w.wardBreak<52)text(ctx,'庇护 · 抵挡',480,285,'#98f7ed',18)
   if(w.tick-w.refundedAt<52)text(ctx,'回声抄本 · 返还一弹',480,266,'#ffe299',17)

@@ -69,7 +69,8 @@ test('存档只写进度与配装，不写战斗中间帧', () => {
   assert.equal(rec.v, SAVE_VERSION)
   assert.deepEqual(Object.keys(rec).sort(), ['gear', 'p', 'room', 'surface', 'v', 'weapon'])
   assert.deepEqual(Object.keys(rec.p).sort(),
-    ['archive', 'bells', 'bridge', 'cleared', 'cursed', 'curses', 'key', 'lamps', 'madness', 'pickups', 'pins', 'sedatives', 'shortcut', 'truenames', 'visited', 'wing'])
+    ['archive', 'belfry', 'bells', 'bridge', 'catacomb', 'cleared', 'cursed', 'curses', 'key', 'lamps',
+      'madness', 'pickups', 'pins', 'sedatives', 'shortcut', 'stacks', 'truenames', 'visited', 'wing'])
 
   // 还没接 madness 的世界：不写死 0，留给读档按配置补初值。
   const oldWorld=world(2, {key: true})
@@ -127,7 +128,7 @@ test('损坏、未知版本、越界字段一律不崩', () => {
   assert.equal(bad('{"v":99,"room":1,"p":{}}'), null, '未来版本不认')
   assert.equal(bad('{"v":0,"room":1,"p":{}}'), null)
   assert.equal(bad('{"v":2.5,"room":1,"p":{}}'), null)
-  assert.equal(bad('{"v":2,"room":8,"p":{}}'), null, '房间越界')
+  assert.equal(bad('{"v":2,"room":24,"p":{}}'), null, '房间越界')
   assert.equal(bad('{"v":2,"room":-1,"p":{}}'), null)
   assert.equal(bad('{"v":2,"room":"1","p":{}}'), null)
   assert.equal(bad('{"v":2,"p":{}}'), null, '缺房间')
@@ -199,11 +200,12 @@ test('非法跳关被退回到有出口的可达房间', () => {
   }
   const far = jump(7, {})
   assert.notEqual(far.room, 7, '没敲钟没翼印进不了书库')
-  assert.equal(far.room, 1)
+  // 退回的是「可达的最深非 Boss 房」：24 间房下全新进度最深走到墓园右侧的猎人遗骸（8）
+  assert.equal(far.room, 8)
   assert.ok(gates(far.room, far.p).some(g => !g.lock && Number.isInteger(g.to)), '退回的房间必须有出口')
 
   const boss = jump(5, {key: true, wing: true, cleared: [1, 3]})
-  assert.equal(boss.room, 6, '没放吊桥进不了断誓大厅')
+  assert.equal(boss.room, 17, '没放吊桥进不了断誓大厅')
 
   const keep = jump(3, {cleared: [1, 3]})
   assert.equal(keep.room, 3)
@@ -228,6 +230,21 @@ test('魂灯去重后才给守护，图钉只留去过的房间', () => {
   const dup = readSave(s, c)
   assert.deepEqual(dup.p.lamps, [1])
   assert.equal(enter(c, dup.p, 5, dup.weapon, dup.build).ward, false)
+})
+
+test('三条支线捷径开关随存档保留，无 visited 的旧档按开关补足迹', () => {
+  const s = storage()
+  const w = world(13, {...BASE, bells: 3, archive: true, catacomb: true, belfry: true, stacks: true, lamps: [13]})
+  assert.equal(writeSave(s, w), true)
+  const loaded = readSave(s, c)
+  for (const flag of ['archive', 'catacomb', 'belfry', 'stacks']) assert.equal(loaded.p[flag], true, flag + ' 读档后丢失')
+  assert.ok(gates(13, loaded.p).some(g => g.to === 10 && !g.lock), '骨窖吊闸读档后必须仍通向墓穴入口')
+
+  s.map.set(saveKey(), JSON.stringify({v: 2, room: 13, weapon: 'blade', gear: {}, surface: 'stone',
+    p: {key: true, wing: true, bridge: true, cleared: [1, 2, 3], bells: 3, archive: true, catacomb: true, belfry: true, stacks: true}}))
+  const old = readSave(s, c)
+  assert.equal(old.room, 13, '拉过吊闸的人就该能站在骨窖里')
+  for (const id of [10, 13, 17, 20, 22]) assert.ok(old.p.visited.includes(id), '开关 ' + id + ' 房没被记为到过')
 })
 
 test('读档结果能直接进入并推进世界', () => {

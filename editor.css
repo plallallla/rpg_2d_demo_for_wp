@@ -17,11 +17,14 @@ button:hover,.file:hover{border-color:var(--teal);color:#fff}
 .note{color:var(--dim);font-size:12px;margin-left:auto}
 .frame{display:grid;grid-template-columns:220px minmax(0,1fr) 340px;gap:14px;margin-top:14px;align-items:start}
 nav,#inspector{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+/* 24 间房：左侧列表自己滚动，新增房间始终可见 */
+nav{max-height:78vh;overflow:auto;position:sticky;top:10px}
 nav h2,#inspector h2{font-size:12px;letter-spacing:.1em;color:var(--dim);margin:4px 0 8px;text-transform:uppercase}
 nav button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:7px 9px;border-radius:6px;background:transparent;border:1px solid transparent}
 nav button.on{background:#1b2534;border-color:var(--teal);color:#fff}
 nav button small{color:var(--dim);margin-right:6px}
 nav button em{color:var(--violet);font-style:normal;font-size:11px;float:right}
+nav button .sub{color:var(--dim);font-size:11px;margin-left:6px}
 .stage{min-width:0}
 canvas{display:block;width:100%;max-width:960px;background:#0d1119;border:1px solid var(--line);border-radius:8px;touch-action:none}
 .preview{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--dim)}
@@ -52,4 +55,5 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 #issues li{color:var(--red);font-size:13px}
 #issues .ok{color:var(--green);font-size:13px}
 footer{margin-top:14px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:8px}
-@media (max-width:1280px){.frame{grid-template-columns:200px 1fr}#inspector{grid-column:1/-1;max-height:none}}
+@media (max-width:1280px){.frame{grid-template-columns:200px 1fr}#inspector{grid-column:1/-1;max-height:none}
+  nav{position:static;max-height:46vh}}

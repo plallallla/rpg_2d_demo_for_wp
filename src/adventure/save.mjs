@@ -98,6 +98,10 @@ function impliedRooms(p, room) {
   if (p.bells > 0) set.add(6)
   if (p.archive) set.add(7)
   if (p.shortcut) set.add(4)
+  // 捷径开关是在另一侧拉下的：开过就必然到过那间房和它通向的房间
+  if (p.catacomb) { set.add(13); set.add(10) }
+  if (p.belfry) set.add(17)
+  if (p.stacks) { set.add(22); set.add(20) }
   return [...set].sort((a, b) => a - b)
 }
 
@@ -113,6 +117,10 @@ function normalize(raw, madnessDefault) {
   p.bridge = src.bridge === true
   p.shortcut = src.shortcut === true
   p.archive = src.archive === true
+  // 三条支线捷径开关（骨窖吊闸 / 钟腹绞轮 / 书阁暗门）：丢了会把读档的人锁在门外
+  p.catacomb = src.catacomb === true
+  p.belfry = src.belfry === true
+  p.stacks = src.stacks === true
   p.bells = intIn(src.bells, 0, MAX_BELLS, 0)
   // 诅咒只认已知 id；旧档只有 cursed:true 没有明细，补最轻的一档。
   p.curses = wordList(src.curses, CURSE_IDS)

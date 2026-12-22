@@ -1,5 +1,6 @@
 // The two backgrounds in each atlas share a horizontal seam at 665.
 // Exclude a few pixels either side so resampling never bleeds into the other scene.
+import {plates} from './route.mjs'
 export const backgrounds=['moonfall','vespers','eclipse','cistern']
 export const sheets=[...backgrounds,'stone','gates','relics','hunter','foes','chimes']
 const frames={
@@ -68,16 +69,23 @@ export function bloom(ctx,x,y,r,color,power=1){
   ctx.restore()
 }
 
+// 浮尘配色按房号循环；形状与漂移方向是美术层的每房参数（不是关卡数据）。
 const dust=['#b5fff4','#f1bcff','#ffab50','#b8ebff','#ccedff','#ff7853','#53eee2','#ffe8a7']
+// 每间房的浮尘种类：dust 圆点 / leaf 叶形 / paper 纸页 / water 水镜波纹 / rain 斜雨 / ember 赤烬。
+const WEATHER=['dust','leaf','leaf','dust','rain','ember','water','paper',
+  'dust','leaf','water','water','water','water','ember',
+  'rain','rain','rain','rain','ember','paper','paper','paper','dust']
+// 塔窗吊灯摆锤与 Boss 房心脏赤光：0–7 与旧版一致，新增房按同类场景扩展。
+const CENSER=[3,13,18,21],EMBER=[5,14,19]
 const random=i=>{const v=Math.sin(127.1*i+4.1)*43758.545;return v-Math.floor(v)}
 const motes=Array.from({length:70},(_,i)=>({
   u:random(7*i), v:random(7*i+1), z:random(7*i+2), phi:random(7*i+3)*6.28
 }))
 
-function weather(ctx,id,t,offset){
-  const leaves=id===1||id===2||id===7, rain=id===4
+function weather(ctx,kind,color,t,offset){
+  const leaves=kind==='leaf'||kind==='paper', rain=kind==='rain'
   ctx.save()
-  ctx.fillStyle=ctx.strokeStyle=dust[id]
+  ctx.fillStyle=ctx.strokeStyle=color
   for(let i=0;i<motes.length;i++){
     const {u,v,z,phi}=motes[i]
     const a=t*(.012+z*.017)+phi
@@ -89,16 +97,16 @@ function weather(ctx,id,t,offset){
     if(rain){
       ctx.moveTo(x,y);ctx.lineTo(x+3*z,y+17*z)
       ctx.lineWidth=.6;ctx.stroke()
-    }else if(id===7&&i%4===0){
+    }else if(kind==='paper'&&i%4===0){
       ctx.save();ctx.translate(x,y);ctx.rotate(.7*Math.sin(a))
       ctx.scale(1,Math.cos(a))
       ctx.moveTo(-7,3);ctx.quadraticCurveTo(-4,1,-5,-5)
       ctx.lineTo(6,-5);ctx.lineTo(5,5);ctx.closePath();ctx.fill()
       ctx.restore()
-    }else if(id===6&&i<42){
+    }else if(kind==='water'&&i<42){
       ctx.ellipse(x,396+39*z+Math.sin(a)*1.2,3+16*z,.35+z*.55,0,0,6.29)
       ctx.fill()
-    }else if(leaves||id===5){
+    }else if(leaves||kind==='ember'){
       ctx.ellipse(x,y,1+z*3,Math.abs(Math.cos(a))*1.2+.2,a,0,6.29)
       ctx.fill()
     }else{
@@ -109,9 +117,11 @@ function weather(ctx,id,t,offset){
   ctx.restore()
 }
 
+// 图集（背景四选一）来自 data/rooms.json 的 background 字段；同一图集上下两幅按房号奇偶取。
 export function drawPlate(ctx,w,art,title=false,still=false){
-  const id=w.room, image=art?.[backgrounds[id>>1]]
+  const id=w.room|0, image=art?.[plates[id]]
   if(!image)return false
+  const tone=dust[id%dust.length]
   const t=still?0:w.tick
   const offset=still||title?0:((480-w.hero.x)/480)*16
   ctx.save()
@@ -129,10 +139,10 @@ export function drawPlate(ctx,w,art,title=false,still=false){
     ctx.save()
     ctx.translate(110+240*j+offset*2+Math.sin(t*.006+j*3)*50,394+23*Math.cos(t*.009+j))
     ctx.scale(1,.24)
-    bloom(ctx,0,0,260,dust[id],.055)
+    bloom(ctx,0,0,260,tone,.055)
     ctx.restore()
   }
-  if(id===3){
+  if(CENSER.includes(id)){
     ctx.save()
     ctx.translate(529+offset,119)
     ctx.rotate(t*.003)
@@ -140,8 +150,8 @@ export function drawPlate(ctx,w,art,title=false,still=false){
     ctx.beginPath();ctx.moveTo(0,14);ctx.lineTo(0,-97);ctx.stroke()
     ctx.restore()
   }
-  if(id===5)bloom(ctx,479+offset,135,120,'#ff531e',(.14+.08*Math.sin(t*.04))*(w.knight?.phase===2?2:1))
-  if(!still)weather(ctx,id,t,offset)
+  if(EMBER.includes(id))bloom(ctx,479+offset,135,120,'#ff531e',(.14+.08*Math.sin(t*.04))*(w.knight?.phase===2?2:1))
+  if(!still)weather(ctx,WEATHER[id]??'dust',tone,t,offset)
   const shade=ctx.createRadialGradient(467,250,213,467,250,550)
   shade.addColorStop(0,'#02091700')
   shade.addColorStop(1,'#020712b0')

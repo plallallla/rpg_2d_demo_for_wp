@@ -19,7 +19,7 @@ const withFlag=(base,flag,value=true)=>({...cloneProgress(base),[flag]:value})
 // ── 进度模型 ─────────────────────────────────────
 test('手札进度：全新进度无任何条件，完整进度全开，克隆会清洗非法值',()=>{
   const fresh=freshProgress(),full=fullProgress()
-  assert.equal(rooms.length,8)
+  assert.equal(rooms.length,24)
   for(const s of FLAG_SPEC)assert.equal(flagDone(fresh,s.flag),false,s.flag)
   for(const s of FLAG_SPEC)assert.equal(flagDone(full,s.flag),true,s.flag)
   assert.equal(flagDone(withFlag(fresh,'bells',2),'bells'),false)
@@ -37,7 +37,7 @@ test('手札进度：全新进度无任何条件，完整进度全开，克隆�
 })
 
 // ── 拓扑与可达 ───────────────────────────────────
-test('拓扑：八间房全部挂在教会外墙下，门成对、有绞盘、无孤立节点',()=>{
+test('拓扑：二十四间房全部挂在教会外墙下，门成对、有绞盘、无孤立节点',()=>{
   const t=topology()
   assert.equal(t.nodes.length,rooms.length)
   assert.ok(t.nodes.every(n=>n.depth>=0),'每间房都能从外墙到达')
@@ -56,21 +56,24 @@ test('拓扑：八间房全部挂在教会外墙下，门成对、有绞盘、�
 test('可达：全新进度只到外墙与墓园；铜钥打开回廊与高塔；翼印 + 吊桥后才能进断誓大厅',()=>{
   const fresh=freshProgress()
   const r0=reachable(fresh)
-  assert.deepEqual(r0.rooms,[0,1])
+  // 24 间房：墓园右侧的猎人遗骸（8）没有锁，所以一起进可达集
+  assert.deepEqual(r0.rooms,[0,1,8])
   assert.equal(r0.exhausted,false)
   assert.ok(r0.blocked.some(e=>e.to===2&&e.lock.includes('铜钥')))
-  assert.deepEqual(r0.tree.map(t=>t.to),[1])
+  assert.deepEqual(r0.tree.map(t=>t.to),[1,8])
   const key=withFlag(fresh,'key')
   const r1=reachable(key)
-  assert.deepEqual([...r1.rooms].sort(),[0,1,2,3,6])
+  assert.deepEqual([...r1.rooms].sort(),[0,1,2,3,6,8,9])
   assert.ok(!r1.rooms.includes(4),'钟桥要经过翼印门')
   assert.ok(!r1.rooms.includes(5),'没放吊桥进不了断誓大厅')
   const wing=withFlag(key,'wing')
-  assert.deepEqual([...reachable(wing).rooms].sort(),[0,1,2,3,4,6])
+  assert.deepEqual([...reachable(wing).rooms].sort(),[0,1,15,16,17,2,3,4,6,8,9])
   assert.ok(!reachable(wing).rooms.includes(5))
   const bridge=withFlag(wing,'bridge')
-  assert.deepEqual([...reachable(bridge).rooms].sort(),[0,1,2,3,4,5,6])
+  assert.deepEqual([...reachable(bridge).rooms].sort(),[0,1,15,16,17,2,3,4,5,6,8,9])
   assert.ok(!reachable(bridge).rooms.includes(7),'书库要敲完三钟')
+  assert.ok(!reachable(bridge).rooms.includes(10),'墓穴要敲完三钟')
+  assert.ok(!reachable(bridge).rooms.includes(18),'钟舌平台的绞轮门要 belfry')
   assert.equal(reachable({},"x").start,0)
   assert.equal(reachable(fresh,42).start,0,'非法起点回落到外墙')
 })

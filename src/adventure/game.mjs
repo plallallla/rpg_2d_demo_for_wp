@@ -1,7 +1,7 @@
 import {separate} from './contact.mjs'
 import {createWorld} from '../sim/world.mjs'
 import {stepMotion} from '../sim/motion.mjs'
-import {enemies,gates,travel,platforms,hiddenLedges,hiddenProp,reward,shrine,bells,lectern,branchTarget} from './route.mjs'
+import {enemies,gates,travel,platforms,hiddenLedges,hiddenProp,reward,shrine,bells,lectern,branchTarget,wardRooms} from './route.mjs'
 import {createEnemy,updateEnemy} from './enemy.mjs'
 import {updateWeapon} from './weapon.mjs'
 import {syncVeil,advanceVeil,useSedative,onKill,rest,PEEK} from './veil.mjs'
@@ -28,7 +28,9 @@ export function enter(c,p,room,weapon='blade',build,gun='pistol'){
   if(!p.visited.includes(room))p.visited.push(room)
   w.hero.x=235
   w.knight=enemies[room]&&!p.cleared.includes(room)?createEnemy(enemies[room],c):null
-  Object.assign(w,{ward:room===5&&p.lamps.length===3,room,weapon,gun,ammo:6,events:[],progress:p,airJump:false,
+  // 魂灯庇护按 Boss 房的 ward 表判定：列表里的魂灯全部点亮，才能抵挡该 Boss 的一击
+  const ward=wardRooms(room)
+  Object.assign(w,{ward:ward.length>0&&ward.every(id=>p.lamps.includes(id)),room,weapon,gun,ammo:6,events:[],progress:p,airJump:false,
     echoes:[],empowerShot:false,
     physics:{...c,room:{...c.room,oneWay:[]}}})
   w.gunSpec=gunTable(c,gun)

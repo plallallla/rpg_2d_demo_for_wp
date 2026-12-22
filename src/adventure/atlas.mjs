@@ -1,12 +1,17 @@
 // Pause atlas: explored rooms only. An unexplored exit contributes a lock and a bearing, never a node.
-import {rooms,gates,shrine} from './route.mjs'
+import {rooms,gates,gateDefs,shrine,bells,bellsHome,lecternHome,mapPoints,shortcuts} from './route.mjs'
+import {MAP} from './room-format.mjs'
 import {lore} from './lore.mjs'
 import {drawPlate,bloom} from './art.mjs'
 
 const gold='#ebd5a2',bright='#fff3d6',teal='#8bfbe2',amber='#ffcf8a',dim='#94a8bc',rust='#e0a87e'
 const serif='Georgia,"Songti SC","STSong",serif'
 const body='"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui'
-const spots=[[346,308],[254,308],[438,308],[530,308],[300,172],[412,172],[162,308],[70,308]]
+// 节点坐标由 data/rooms.json 的 map [列,行] 算出：8 列 × 4 行铺满「区域全图」面板（34,84,532,352）。
+const CELL_X=532/MAP.cols,CELL_Y=70,OX=34+CELL_X/2,OY=155
+const spots=mapPoints.map(([c,r])=>[OX+CELL_X*c,OY+CELL_Y*r])
+// 捷径（从另一侧开启的门）画青色虚线；成对无序。
+const QUICK=new Set(shortcuts.map(([a,b])=>Math.min(a,b)+':'+Math.max(a,b)))
 const side=g=>g.x<200?'左':g.x>800?'右':g.y<300?'上':'中'
 const TAU=Math.PI*2
 function text(ctx,str,x,y,color,size=12,align='left',family=body){
@@ -43,7 +48,7 @@ function header(ctx,p,known){
   ctx.restore()
   rule(ctx,330,404,38);rule(ctx,556,630,38)
   diamond(ctx,321,38,3,gold,true);diamond(ctx,639,38,3,gold,true)
-  const marks=['已探索 '+known.length+' / '+rooms.length,'钟鸣 '+(p.bells||0)+' / 3',
+  const marks=['已探索 '+known.length+' / '+rooms.length,'钟鸣 '+(p.bells||0)+' / '+bells.length,
     '抄本 '+(p.archive?'已得':'未得'),'标记 '+(p.pins||[]).length]
   text(ctx,marks.join('　·　'),480,70,dim,12,'center')
 }
@@ -94,13 +99,14 @@ function chart(ctx,known,p,pins,w,sel){
     const key=Math.min(a,b)+':'+Math.max(a,b)
     if(!known.includes(b)||drawn.has(key))continue
     drawn.add(key)
-    const [ax,ay]=spots[a],[bx,by]=spots[b],quick=key==='0:4'||key==='3:7'
+    const [ax,ay]=spots[a],[bx,by]=spots[b],quick=QUICK.has(key)
     ctx.save()
     ctx.strokeStyle=quick?'#8bfbe2c4':'#bfb08a8c'
     ctx.lineWidth=quick?1.2:1
     if(quick)ctx.setLineDash([5,5])
     ctx.beginPath();ctx.moveTo(ax,ay)
-    if(key==='3:7')ctx.bezierCurveTo(ax,ay+96,bx,by+96,bx,by)
+    // 同行长边绕开中间节点，弧线向下鼓。
+    if(Math.abs(ay-by)<10&&Math.abs(ax-bx)>100)ctx.bezierCurveTo(ax,ay+56,bx,by+56,bx,by)
     else ctx.lineTo(bx,by)
     ctx.stroke();ctx.restore()
   }
@@ -122,12 +128,13 @@ function detail(ctx,id,known,p,w,pins){
   if(id===w.room)row('位置','当前所在',teal)
   row('标记',pinned?'已标记 · P 取消':'未标记 · P 标记',pinned?amber:dim)
   if(shrine(id))row('魂灯',lit?'已点亮':'未点亮',lit?teal:dim)
-  if(id===6)row('沉钟',(p.bells||0)+' / 3 钟齐鸣',(p.bells||0)>2?teal:gold)
-  if(id===7)row('抄本',p.archive?'回声抄本 · 捷径已开':'回声抄本 · 未取',p.archive?teal:dim)
+  if(id===bellsHome)row('沉钟',(p.bells||0)+' / '+bells.length+' 钟齐鸣',(p.bells||0)>bells.length-1?teal:gold)
+  if(id===lecternHome)row('抄本',p.archive?'回声抄本 · 捷径已开':'回声抄本 · 未取',p.archive?teal:dim)
   rule(ctx,602,908,y+2);y+=24
   text(ctx,'出 口',602,y,gold,11.5,'left',serif);y+=20
   const exits=gates(id,p).map(g=>{
-    if(g.to==='lever')return [side(g),g.label,p.bridge?teal:rust]
+    const def=gateDefs(id).find(d=>d.x===g.x&&d.to===g.to)
+    if(g.to==='lever')return [side(g),g.label,def?.set&&p[def.set]?teal:rust]
     const to=+g.to
     if(known.includes(to))return [side(g),'→ '+rooms[to],'#c6d4e0']
     return g.lock?[side(g),g.lock,rust]:[side(g),'未探索',dim]

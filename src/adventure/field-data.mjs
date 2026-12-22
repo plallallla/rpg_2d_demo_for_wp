@@ -1,7 +1,8 @@
 // 猎人手札 · 数据层：纯计算，不触 DOM，不读真实存档。
 // 拓扑 / 可达 / 阶段条件 / 层高全部由 route.mjs 的真实 gates + platforms 推出；
 // 战斗帧由真实 enter + stepRoom 模拟录制，帧长、枪反窗口、伤害都是从帧里量出来的。
-import {rooms,enemies,names,gates,platforms,bells,lectern,shrine,progress,reward,goal,travel,branchTarget} from './route.mjs'
+import {rooms,enemies,names,gates,gateDefs,platforms,bells,bellsHome,lectern,lecternHome,shrine,progress,reward,goal,travel,branchTarget,shortcuts,regions,types} from './route.mjs'
+import {REGIONS,TYPES,BOSSES} from './room-format.mjs'
 import {lore} from './lore.mjs'
 import {enter,stepRoom} from './game.mjs'
 import {moveName,moveVeil,moveCount} from './enemy.mjs'
@@ -9,14 +10,17 @@ import {DEFAULTS as VEIL_DEFAULTS} from './veil.mjs'
 
 export const GROUND=450,WORLD=960,TAU=Math.PI*2
 
-// 手札页序：铜钥 → 翼印 → 吊桥 → 三钟 → 抄本 → 捷径
+// 手札页序：铜钥 → 翼印 → 吊桥 → 三钟 → 抄本 → 捷径 → 三个扩展区域的「从另一侧开启」
 export const FLAG_SPEC=[
   {flag:'key',label:'墓园铜钥',on:true,off:false},
   {flag:'wing',label:'翼印 · 二段跳',on:true,off:false},
   {flag:'bridge',label:'吊桥',on:true,off:false},
   {flag:'bells',label:'沉钟三鸣',on:3,off:0},
   {flag:'archive',label:'回声抄本',on:true,off:false},
-  {flag:'shortcut',label:'外墙捷径',on:true,off:false}
+  {flag:'shortcut',label:'外墙捷径',on:true,off:false},
+  {flag:'catacomb',label:'墓穴吊闸',on:true,off:false},
+  {flag:'belfry',label:'钟腹绞轮',on:true,off:false},
+  {flag:'stacks',label:'书架暗门',on:true,off:false}
 ]
 export const TAGS=[
   {id:'all',label:'全部'},{id:'lock',label:'锁'},{id:'key',label:'钥匙'},
@@ -24,6 +28,8 @@ export const TAGS=[
 ]
 export const KIND_LABEL={winch:'绞盘',shortcut:'捷径',key:'铜钥门',wing:'翼印门',gate:'吊闸',door:'通路门'}
 export const STATE_LABEL={idle:'待机',wind:'预警',act:'生效',rec:'收招',none:'无'}
+export const REGION_NAME=Object.fromEntries(REGIONS.map(r=>[r.id,r.name]))
+export const TYPE_NAME=Object.fromEntries(TYPES.map(t=>[t.id,t.name]))
 export {moveName,moveVeil,moveCount}
 const moveLabel=(type,index)=>moveVeil(type,index)?moveName(type,index)+'（疯狂 '+moveVeil(type,index)+'）':moveName(type,index)
 export const FOES=['hound','guard','seer','boss']
@@ -41,14 +47,17 @@ const spec=flag=>byFlag.get(flag)
 
 export function cloneProgress(p={}){
   return {key:!!p.key,wing:!!p.wing,bridge:!!p.bridge,shortcut:!!p.shortcut,archive:!!p.archive,
+    catacomb:!!p.catacomb,belfry:!!p.belfry,stacks:!!p.stacks,
     bells:Number.isFinite(p.bells)?Math.max(0,Math.min(bells.length,Math.floor(p.bells))):0,
     cleared:[...(p.cleared||[])],lamps:[...(p.lamps||[])],visited:[...(p.visited||[])],
     pins:[...(p.pins||[])].map(String)}
 }
 export function freshProgress(){return cloneProgress(progress())}
 export function fullProgress(){
-  return {key:true,wing:true,bridge:true,shortcut:true,archive:true,bells:bells.length,
-    cleared:rooms.map((_,i)=>i),lamps:[1,3,4],visited:rooms.map((_,i)=>i),pins:[]}
+  return {key:true,wing:true,bridge:true,shortcut:true,archive:true,catacomb:true,belfry:true,stacks:true,
+    bells:bells.length,cleared:rooms.map((_,i)=>i),
+    lamps:rooms.flatMap((_,i)=>shrine(i)?[i]:[]),
+    visited:rooms.map((_,i)=>i),pins:[]}
 }
 function withoutFlag(flag){
   const p=fullProgress(),s=spec(flag)
@@ -63,16 +72,27 @@ export function flagDone(p,flag){
 }
 
 // ── 门与拓扑 ─────────────────────────────────────
-export function edgeKind(g,id){
-  if(g.to==='lever')return 'winch'
-  if((id===4&&g.to===0)||(id===0&&g.to===4))return 'shortcut'
-  if(id===0&&g.to===2)return 'key'
-  if(id===2&&g.to===4)return 'wing'
-  if(g.to===5)return 'gate'
-  return 'door'
-}
 export function sideOf(g){return g.x<200?'左':g.x>800?'右':g.y<300?'上':'中'}
 const roomOK=id=>Number.isInteger(id)&&id>=0&&id<rooms.length
+// 有 showIf 门的进度位：置位后另一端会开出捷径，所以带 set 的同类门也算捷径边。
+const SHOWIF=new Set()
+for(let id=0;id<rooms.length;id++)for(const d of gateDefs(id))
+  if(d.showIf!==undefined)SHOWIF.add(typeof d.showIf==='string'?d.showIf:d.showIf.flag)
+const isBoss=id=>roomOK(id)&&BOSSES.includes(enemies[id])
+// Boss 房清单：手札进度模拟器要能单独勾「已败某 Boss」，因为通关记录也是门禁（22 → 23）。
+export const BOSS_ROOMS=rooms.flatMap((_,i)=>isBoss(i)?[i]:[])
+// 门类完全由门自身的条件推出（旧版按房号硬编码，四区域后不再可行）：
+// 绞盘 → Boss 房门 → 捷径（showIf 或与 showIf 同位的 set 门）→ 首个进度位锁 → 其余锁 → 通路门。
+export function edgeKind(g,id){
+  if(g.to==='lever')return 'winch'
+  if(isBoss(g.to))return 'gate'
+  const def=gateDefs(id).find(d=>String(d.to)===String(g.to)&&(g.x===undefined||d.x===g.x))
+  if(def&&(def.showIf!==undefined||(def.set&&SHOWIF.has(def.set))))return 'shortcut'
+  const flag=def&&(def.locks||[]).find(l=>l&&l.flag!==undefined)
+  if(flag)return flag.flag==='key'?'key':flag.flag==='wing'?'wing':'gate'
+  if(def&&(def.locks||[]).length)return 'gate'
+  return 'door'
+}
 
 export function edges(p){
   const out=[]
@@ -328,6 +348,9 @@ export function roomCards(p,jump=null){
   return rooms.map((name,id)=>{
     const lamp=shrine(id)
     return {id,name,lore:lore[id]||'',goal:goal(id,q),tags:tagsOf(id,q,src),
+      region:regions[id],regionName:REGION_NAME[regions[id]]||regions[id],
+      type:types[id],typeName:TYPE_NAME[types[id]]||types[id],
+      boss:isBoss(id),
       enemy:enemies[id]?{type:enemies[id],name:names[enemies[id]],cleared:q.cleared.includes(id)}:null,
       visited:q.visited.includes(id),pinned:q.pins.includes(String(id)),
       reachable:now.rooms.includes(id),projected:far.rooms.includes(id),
@@ -507,7 +530,9 @@ export function layout(){
     list.push(n)
     cols.set(n.depth,list)
   }
-  const keys=[...cols.keys()].sort((a,b)=>a-b),width=920,height=340
+  const keys=[...cols.keys()].sort((a,b)=>a-b),width=920
+  // 每列最多 6 间房（24 房实测），行高 78 才放得下房名与层高；画布高度随之增长。
+  const height=Math.max(340,Math.max(...keys.map(d=>cols.get(d).length),1)*78)
   const span=Math.max(1,keys.length-1)
   const out=[]
   keys.forEach((d,ci)=>{

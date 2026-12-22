@@ -5,7 +5,7 @@ import {drawScenery} from './scenery.mjs'
 import {drawTerrain} from './terrain.mjs'
 import {paintGame} from './presentation.mjs'
 import {effects} from './feedback.mjs'
-import {platforms,gates,rooms,names} from './route.mjs'
+import {platforms,gates,rooms,names,enemies} from './route.mjs'
 import * as F from './field-data.mjs'
 
 const NS='http://www.w3.org/2000/svg'
@@ -36,15 +36,31 @@ function text(ctx,str,x,y,o={}){
 }
 
 // ── 进度模拟器 ───────────────────────────────────
+// 通关记录也是门禁（22 → 23 要两位区域 Boss 的命），所以 Boss 房单独给一排「已败」芯片，
+// 与 FLAG_SPEC 的进度位芯片同一行渲染，但读写的是 progress.cleared 而不是布尔位。
+const bossRooms=rooms.flatMap((_,i)=>F.BOSS_ROOMS.includes(i)?[i]:[])
 function buildProgress(){
-  $('#flags').replaceChildren(...F.FLAG_SPEC.filter(s=>s.flag!=='bells').map(s=>{
-    const b=el('button','chip')
-    b.type='button'
-    b.dataset.flag=s.flag
-    b.append(el('span','mark','◆ '),document.createTextNode(s.label))
-    b.onclick=()=>{state.p=F.cloneProgress(state.p);state.p[s.flag]=!state.p[s.flag];renderAll()}
-    return b
-  }))
+  $('#flags').replaceChildren(
+    ...F.FLAG_SPEC.filter(s=>s.flag!=='bells').map(s=>{
+      const b=el('button','chip')
+      b.type='button'
+      b.dataset.flag=s.flag
+      b.append(el('span','mark','◆ '),document.createTextNode(s.label))
+      b.onclick=()=>{state.p=F.cloneProgress(state.p);state.p[s.flag]=!state.p[s.flag];renderAll()}
+      return b
+    }),
+    ...bossRooms.map(id=>{
+      const b=el('button','chip boss')
+      b.type='button'
+      b.dataset.room=String(id)
+      b.append(el('span','mark','✕ '),document.createTextNode('已败 '+names[enemies[id]]))
+      b.onclick=()=>{
+        state.p=F.cloneProgress(state.p)
+        state.p.cleared=state.p.cleared.includes(id)?state.p.cleared.filter(x=>x!==id):[...state.p.cleared,id]
+        renderAll()
+      }
+      return b
+    }))
   $('#bells').replaceChildren(...[0,1,2,3].map(n=>{
     const b=el('button',null,n+' 钟')
     b.type='button'
@@ -55,7 +71,8 @@ function buildProgress(){
 }
 function renderProgress(){
   for(const b of document.querySelectorAll('#flags .chip'))
-    b.setAttribute('aria-pressed',String(!!state.p[b.dataset.flag]))
+    b.setAttribute('aria-pressed',String(b.dataset.room!==undefined
+      ?state.p.cleared.includes(Number(b.dataset.room)):!!state.p[b.dataset.flag]))
   for(const b of $('#bells').children)
     b.setAttribute('aria-pressed',String(Number(b.dataset.n)===state.p.bells))
   const now=F.reachable(state.p),soon=F.reachable(F.project(state.p))
@@ -268,6 +285,8 @@ function card(c){
     c.reachable?'可达':c.projected?'机关后可达':'尚未可达'))
   body.append(title)
   const tags=el('div','tags')
+  // 区域 · 房型：24 间房分四区，卡片靠这两个字段区分战斗 / 平台 / 解谜 / 奖励 / 存档 / Boss。
+  tags.append(span('tag',c.regionName+' · '+c.typeName))
   if(c.enemy)tags.append(span('tag enemy',c.enemy.name+(c.enemy.cleared?' · 已清':'')))
   for(const t of c.tags)tags.append(span('tag',TAG_LABEL[t]))
   body.append(tags)

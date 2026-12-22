@@ -1,22 +1,30 @@
 // 关卡编辑器：只产出 data/rooms.json 同格式 JSON；所有校验走 validateRooms，
 // 所有门 / 文案预览走 compileRooms —— 编辑器与游戏共用同一份解释器，不留第二套规则。
-import {DEFAULT_ROOMS,validateRooms,compileRooms,conditionMet,FLAGS,SOUNDS,SECRET_KINDS} from './room-format.mjs'
+import {DEFAULT_ROOMS,validateRooms,compileRooms,conditionMet,FLAGS,SOUNDS,SECRET_KINDS,
+  REGIONS,TYPES,BACKGROUNDS,SCENES,TRACKS,MAP} from './room-format.mjs'
 
 const KEY='rooms-editor-draft-v1'
-const FLAG_TEXT={key:'铜钥',wing:'翼印',bridge:'吊桥',shortcut:'捷径',archive:'抄本'}
+const FLAG_TEXT={key:'铜钥',wing:'翼印',bridge:'吊桥',shortcut:'捷径',archive:'抄本',
+  catacomb:'墓穴吊闸',belfry:'钟腹绞轮',stacks:'书架暗门'}
 const KIND_TEXT={sedative:'拾取镇定剂',inscription:'读真名铭文'}
 const COND_TEXT={flag:'需要进度位',not:'缺少进度位',bells:'钟数 ≥',bellsBelow:'钟数 <',cleared:'已清空房间'}
+const REGION_TEXT=REGIONS.map(r=>[r.id,r.name])
+const TYPE_TEXT=TYPES.map(t=>[t.id,t.name])
+const SCENE_TEXT=SCENES.map(s=>[s,s])
+const TRACK_TEXT=TRACKS.map(t=>[t,t])
 const $=selector=>document.querySelector(selector)
 const canvas=$('canvas'),ctx=canvas.getContext('2d')
 const clone=o=>JSON.parse(JSON.stringify(o))
 let draft,room=0,sel=null,drag=null,notice=''
-const preview={key:false,wing:false,bridge:false,shortcut:false,archive:false,bells:0,cleared:[],lamps:[],visited:[],pins:[]}
+const preview={key:false,wing:false,bridge:false,shortcut:false,archive:false,catacomb:false,belfry:false,stacks:false,
+  bells:0,cleared:[],lamps:[],visited:[],pins:[]}
 
 function el(tag,props,...kids){
   const node=document.createElement(tag)
   for(const [k,v] of Object.entries(props||{})){
     if(v===undefined||v===null)continue
     if(k==='class')node.className=v
+    else if(k==='text')node.textContent=v
     else if(k.startsWith('on'))node.addEventListener(k.slice(2),v)
     else node.setAttribute(k,v)
   }
@@ -68,21 +76,33 @@ function render(){renderRooms();renderInspector();renderIssues();draw()}
 // ---------- 左侧房间列表 ----------
 function renderRooms(){
   const nav=$('#rooms')
-  nav.replaceChildren(el('h2',{text:'房间'}))
+  nav.replaceChildren(el('h2',{text:'房间 '+draft.rooms.length+' 间'}))
   draft.rooms.forEach((r,i)=>{
     const tags=[]
+    if(r.type==='boss')tags.push('Boss')
     if(r.bells&&r.bells.length)tags.push('三钟')
     if(r.lectern)tags.push('抄本')
     if(r.shrine!==undefined&&r.shrine!==null)tags.push('魂灯')
+    const type=TYPE_TEXT.find(([id])=>id===r.type)?.[1]||''
     nav.append(el('button',{class:i===room?'on':'',
       onclick:()=>{room=i;sel=null;render()}},
-      el('small',{text:i}),r.name||'（未命名）',tags.length?el('em',{text:tags.join('·')}):''))
+      el('small',{text:i}),r.name||'（未命名）',
+      el('span',{class:'sub'},type),tags.length?el('em',{text:tags.join('·')}):''))
   })
   nav.append(el('button',{onclick:()=>{
-    draft.rooms.push({name:'新房间',enemy:null,platforms:[{left:400,right:560,y:320}],hidden:[],
+    // 新房间：区域 / 房型 / 背景 / 场景 / 配乐 / 地图位六个必填项给默认值，地图位取第一格空位
+    draft.rooms.push({name:'新房间',region:REGION_TEXT[0][0],type:'combat',
+      background:BACKGROUNDS[0],scene:SCENES[0],music:TRACKS[0],map:freeCell(),
+      enemy:null,platforms:[{left:400,right:560,y:320}],hidden:[],
       gates:[{x:880,to:0,label:'返回'}],goal:[{text:'探索'}]})
     room=draft.rooms.length-1;sel=null;commit()
   }},'+ 新增房间'))
+}
+function freeCell(){
+  const used=new Set(draft.rooms.map(r=>Array.isArray(r.map)?r.map.join(','):null))
+  for(let y=0;y<MAP.rows;y++)for(let x=0;x<MAP.cols;x++)
+    if(!used.has(x+','+y))return [x,y]
+  return [0,0]
 }
 
 // ---------- 右侧属性面板 ----------
@@ -148,6 +168,14 @@ function renderInspector(){
   const panel=$('#inspector'),r=current()
   panel.replaceChildren(el('h2',{text:'属性 · 房间 '+room}))
   panel.append(box('房间',text('名称',r.name,v=>{r.name=v;commit()}),
+    field('区域',pick(REGION_TEXT,r.region,v=>{r.region=v;commit()})),
+    field('房型',pick(TYPE_TEXT,r.type,v=>{r.type=v;commit()})),
+    field('背景图集',pick(BACKGROUNDS.map(b=>[b,b]),r.background,v=>{r.background=v;commit()})),
+    field('矢量场景',pick(SCENE_TEXT,r.scene,v=>{r.scene=v;commit()})),
+    field('配乐',pick(TRACK_TEXT,r.music,v=>{r.music=v;commit()})),
+    field('地图位',number('列',r.map?.[0]??0,v=>{r.map=[v,r.map?.[1]??0];commit()},1,0,MAP.cols-1),
+      number('行',r.map?.[1]??0,v=>{r.map=[r.map?.[0]??0,v];commit()},1,0,MAP.rows-1)),
+    el('p',{class:'hint',text:'手札地图 '+MAP.cols+' 列 × '+MAP.rows+' 行，格子互不重叠；图集按房号奇偶取上下幅。'}),
     field('敌人',pick([['','无敌人'],...Object.entries(draft.foes).map(([id,f])=>[id,f.name])],r.enemy??'',
       v=>{r.enemy=v||null;commit()})),
     field('通关奖励',pick([['','无'],...FLAGS.map(f=>[f,FLAG_TEXT[f]])],r.reward??'',

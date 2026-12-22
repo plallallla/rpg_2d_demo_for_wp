@@ -1,4 +1,5 @@
 // 冒险模式场景：原创纯矢量多层景深，深蓝灰哥特。960×540，脚点 450，不画人物/文字/门/平台。
+import {regions, scenes} from './route.mjs'
 const W = 960, H = 540, GY = 450, TAU = Math.PI * 2;
 const C = { night: '#070a14', deep: '#0c1220', wall: '#131b2e', stone: '#1a2439', mid: '#243252', lite: '#35476e', pale: '#64789f',
   mist: '#9db0d2', white: '#eaeff8', teal: '#45d1cb', gold: '#d7a94c', blood: '#a32638', violet: '#6b4b9e' };
@@ -228,11 +229,22 @@ function r5(ctx, t) { // 断誓大厅：碎玫瑰窗与断剑
   ctx.beginPath(); ctx.ellipse(480, 488, 90, 15, 0, 0, TAU); ctx.stroke();
   dots(ctx, t, 30, 91, C.gold, { drift: true, rise: true });
 }
-const ROOMS = [r0, r1, r2, r3, r4, r5];
+// 六个矢量场景按名字取（data/rooms.json 的 scene 字段），无图降级时按房间选景。
+const ROOMS = { walls: r0, grave: r1, cloister: r2, tower: r3, bridge: r4, hall: r5 };
+// 区域色调：同一场景在墓穴里偏青、钟楼里偏冷、书库里偏金（只加一层薄色，不改画法）。
+const TINT = {
+  crypt: 'rgba(28,86,96,0.16)', belfry: 'rgba(38,52,120,0.16)',
+  library: 'rgba(150,116,42,0.12)', church: 'rgba(0,0,0,0)'
+};
+export function scenePainters() { return Object.keys(ROOMS); }
 export function drawScenery(ctx, w) {
   ctx.save();
   const t = (w && w.tick) || 0;
-  ROOMS[Math.max(0, Math.min(5, (w && w.room) | 0))](ctx, t);
+  const id = (w && w.room) | 0;
+  const paint = ROOMS[scenes[id]] || r0;
+  paint(ctx, t);
+  const tint = TINT[regions[id]];
+  if (tint && tint !== 'rgba(0,0,0,0)') { ctx.fillStyle = tint; ctx.fillRect(0, 0, W, GY); }
   vignette(ctx);
   ctx.restore();
 }
