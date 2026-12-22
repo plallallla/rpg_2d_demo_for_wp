@@ -1,15 +1,14 @@
 // 冒险模式主角动画：跑步 flipbook、转身压扁过渡、跳跃/下落、二段跳翻滚、落地压缩、冲刺、受击、停步、换武器。
 // 时间戳优先读 w.turnAt/turnFrom/flipAt/landAt/hurtAt/swapAt；未设置(undefined)时退回本地逐 tick 跟踪的回退值。
+// 姿态数据统一走 anim.mjs 的采样器（跑步 / 空中 / 翻滚 / 落地 / 冲刺 / 受击），绘制仍用本文件的路径。
+import {heroClips, sample, blend, stickPose} from './anim.mjs';
 const TAU = Math.PI * 2;
 const cl = (v, a, b) => (v < a ? a : v > b ? b : v);
-const eo = t => 1 - (1 - t) * (1 - t);
-const lp = (a, b, t) => a + (b - a) * t;
+const HERO = heroClips(), AIR0 = sample(HERO.jump, 0), AIR1 = sample(HERO.fall, HERO.fall.length);
 // 稀有度：[名称, 高光色, 飘带/辉光色, 亮边色]
 const TIER = { blade: ['稀有', '#5ad8ff', 'rgba(96,226,255,0.95)', '#e8fbff'],
   great: ['史诗', '#c98cff', 'rgba(196,140,255,0.95)', '#f3e8ff'],
   spear: ['传说', '#ffcb4a', 'rgba(255,203,74,0.95)', '#fff4cf'] };
-// 跑步 flipbook 8 帧：[脚A 前后, 脚A 抬起, 身体起伏]；脚B 取 +4 帧
-const RUN = [[13, 0, -2], [8, 9, -3], [0, 14, -2], [-8, 12, 0], [-13, 3, -1], [-9, 1, -2], [-2, 2, -3], [7, 3, -2]];
 const NONE = -1e9, track = new WeakMap();
 
 function sense(w, h) {                                              // 每 tick 一次：跟踪转身 / 落地 / 翻滚 / 换武器 / 停步
@@ -46,17 +45,21 @@ export function drawActor(ctx, w, stick, k, p) {
   // 姿态量：躯干倾斜 / 下蹲 / 武器角与伸展 / 缩放 / 翻滚角 / 腿 [前后, 抬起]
   let lean = p.lean || 0, crouch = p.crouch || 0, ang = p.ang, ext = p.ext || 0, bob = 0, sx = 1, sy = 1, rot = 0;
   let A = [6 + ext * 8, 0], B = [-6, 0];
-  if (air) {                                                       // 上升团腿 → 下落展腿
-    const q = cl((h.vy + 300) / 600, 0, 1);
-    A = [lp(10, 17, q), lp(14, 2, q)]; B = [lp(-4, -15, q), lp(6, 17, q)]; lean += lp(0.1, -0.06, q); crouch += 3;
-  } else if (run) {
-    const i = Math.floor(st.cyc * 8) % 8; A = RUN[i]; B = RUN[(i + 4) % 8]; bob = RUN[i][2]; lean += 0.1 * sp; crouch += 1;
-  }
+  // 采样姿势写回旧姿态量：w 缩放整段贡献（慢跑幅度小），lw 单独缩放倾角，set 用覆盖代替叠加
+  const put = (pz, o = {}) => {
+    const s = stickPose(pz), wgt = o.w ?? 1, lw = o.lw ?? wgt;
+    A = s.F; B = s.B; bob += s.bob * wgt; sx *= s.sx; sy *= s.sy;
+    if (o.rot !== false) rot = s.rot * f;
+    if (o.set) { lean = s.lean; crouch = s.crouch; }
+    else { lean += s.lean * lw; crouch += s.crouch * wgt; }
+  };
+  if (air) put(blend(AIR0, AIR1, cl((h.vy + 300) / 600, 0, 1)));           // 上升团腿 → 下落展腿
+  else if (run) put(sample(HERO.run, st.cyc * HERO.run.length, 'step'), { rot: false, lw: sp });   // 跑步 8 帧逐格
   if (free && h.grounded) ang += Math.sin(st.cyc * TAU) * 0.1 * sp;
-  if (free && air && flipU < 1) { rot = eo(flipU) * TAU * f; A = [8, 18]; B = [-6, 16]; crouch += 6; lean = 0.2; }
-  if (landU < 1 && h.grounded) { const q = 1 - eo(landU); crouch += 12 * q; sx += 0.14 * q; sy -= 0.12 * q; A = [9, 0]; B = [-9, 0]; lean += 0.1 * q; }
-  if (dash) { lean = 0.5; crouch = 4; A = [14, 6]; B = [-16, 10]; sx *= 1.1; sy *= 0.92; }
-  if (hurtU < 1) { const q = 1 - hurtU; lean = -0.34 * q; crouch += 4 * q; A = [10, 0]; B = [-12, 0]; ang = k.rest - 0.6 * q; }
+  if (free && air && flipU < 1) put(sample(HERO.flip, flipU * HERO.flip.length), { set: true });   // 二段跳翻滚
+  if (landU < 1 && h.grounded) put(sample(HERO.land, landU * HERO.land.length), { rot: false });   // 落地压缩
+  if (dash) put(sample(HERO.dash, w.tick), { set: true, rot: false });                              // 冲刺
+  if (hurtU < 1) { const q = 1 - hurtU; put(sample(HERO.hurt, hurtU * HERO.hurt.length), { set: true, rot: false }); ang = k.rest - 0.6 * q; }
   if (free && swapU < 1) { const q = Math.sin(swapU * Math.PI); ang = k.rest - 2.4 * q; lean -= 0.08 * q; }
   if (skid) { lean -= 0.22 * sp; A = [12 * sp + 4, 0]; B = [-10 * sp - 2, 0]; crouch += 3 * sp; }
   else if (stopU < 1 && h.grounded && !run) { const q = Math.sin(stopU * Math.PI); crouch += 3 * q; lean += 0.12 * q; }

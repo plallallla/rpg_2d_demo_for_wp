@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>深渊回响 · 动画片段预览</title>
+  <link rel="stylesheet" href="nocturne.css">
+  <style>
+    #clips{display:flex;flex-wrap:wrap;gap:8px 14px;margin:14px 0 0;color:#94a8bc;font-size:12px}
+    #clips b{color:#8bfbe2;font-weight:500}
+    .dev{color:#5d7386;font:11px Georgia,serif;letter-spacing:.14em}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>动画片段预览</h1><small>ANIM　CLIPS</small>
+    <nav><a href="adventure.html">断誓之夜 ↗</a><a href="index.html">决斗训练 ↗</a></nav>
+  </header>
+  <section id="stage">
+    <canvas width="960" height="540" aria-label="主角骨骼片段预览"></canvas>
+  </section>
+  <div id="clips"></div>
+  <footer>
+    <span><kbd>空格</kbd>播放 / 暂停</span><span><kbd>← →</kbd>切换片段</span><span><kbd>↑ ↓</kbd>调速</span>
+    <span><kbd>B</kbd>骨骼名</span><span><kbd>G</kbd>残影</span><span><kbd>F</kbd>镜像</span><span><kbd>R</kbd>重播</span>
+  </footer>
+  <div class="extras"><span>右侧为 art.mjs 的 hunter / foes 图集裁切；底排是 12 个片段同屏缩略</span><span class="dev">ANIM.MJS · 采样器不参与模拟</span></div>
+</main>
+<script>
+  if(location.protocol==='file:')document.querySelector('#clips').textContent='请在项目目录运行 python3 -m http.server 8000，访问 localhost:8000/anim-preview.html'
+  else document.querySelector('#clips').innerHTML='片段：<b>idle</b> run jump fall flip land dash hurt light（三段连击）heavy（蓄力两档）execute aim'
+</script>
+<script type="module" src="src/adventure/anim-preview.mjs"></script>
+</body>
+</html>

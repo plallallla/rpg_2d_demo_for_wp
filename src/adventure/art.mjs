@@ -12,7 +12,21 @@ const frames={
   sentry:['foes',80,20,561,704], oracle:['foes',790,20,505,704],
   lord:['foes',1477,0,605,724],
   bell:['chimes',58,0,427,724],book:['chimes',617,67,394,650],
-  wingArch:['chimes',1106,0,505,717],candles:['chimes',1700,0,402,716]
+  wingArch:['chimes',1106,0,505,717],candles:['chimes',1700,0,402,716],
+  // 猎人立绘是一张 1536×1024 的透明图，没有逐帧条带：这里登记整身 / 头部 / 围巾三个区域，
+  // 坐标由 alpha 通道实测（内容外接框 27,15–1519,1013），供 anim.mjs 的 flipbook 取矩形。
+  hunterFigure:['hunter',27,15,1493,999],hunterHead:['hunter',530,10,220,175],hunterScarf:['hunter',700,120,620,330]
+}
+
+// 裁切表读取：anim.mjs 的 flipbook 通过这两个函数取矩形，避免在别处再写一份坐标。
+export function frameRect(id){
+  const f=frames[id]
+  if(!f)return undefined
+  const [sheet,x,y,w,h,edge]=f
+  return {sheet,x,y,w,h,edge}
+}
+export function frameIds(sheet){
+  return Object.keys(frames).filter(id=>frames[id][0]===sheet)
 }
 
 export async function loadArt(decode=async url=>{
