@@ -3,12 +3,13 @@ import {loadArt} from './art.mjs'
 import {paintGame,titleArt} from './presentation.mjs'
 import {createMusic} from './music.mjs'
 import {enter,stepRoom} from './game.mjs'
-import {progress,rooms,togglePin} from './route.mjs'
+import {progress,rooms,togglePin,enemies} from './route.mjs'
 import {drawAtlas} from './atlas.mjs'
 import {soundBank} from './soundbank.mjs'
 import {readSave,writeSave,clearSave} from './save.mjs'
 import {CURSES} from './veil.mjs'
 import {openWardrobe,editWardrobe,commitWardrobe,drawWardrobe} from './wardrobe.mjs'
+import {applyItems,loadItems,validateItems,dropsFor,earn,newBag,dropStain as spawnStain,recoverStain as recover,atStain} from './items.mjs'
 import {bindInput} from '../platform/input.js'
 import {clock} from '../platform/clock.mjs'
 
@@ -16,6 +17,9 @@ const $=s=>document.querySelector(s)
 const canvas=$('canvas'),ctx=canvas.getContext('2d'),menu=$('#menu'),button=$('#play')
 const music=createMusic()
 let sounds,selection,outfit,storage,continuation
+// 余烬经济在页面层：袋子跨局保留；死亡时全部余烬掉在倒下的位置（GDD §5.1）
+const BAG_KEY='abyss.bag'
+let bag,stain,notice
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let muted=false,mode='intro',w,c,timer,last=0,art,debug=new URLSearchParams(location.search).has('debug')
 const input=bindInput(()=>mode==='play',canvas)
@@ -23,6 +27,65 @@ function checkpoint(){
   if(mode==='intro'||w.result)return
   const ok=writeSave(storage,w)
   $('#saved').textContent=ok?'已自动保存':'本次进度仅在页面内保留'
+}
+const roundCoins=v=>Number.isFinite(v)?Math.max(0,Math.trunc(v)):0
+function loadBag(items){
+  const fresh=newBag(items)
+  let saved=null
+  try{saved=JSON.parse(storage.getItem(BAG_KEY)||'null')}catch{}
+  if(!saved||typeof saved!=='object')return {bag:fresh,stain:null}
+  const owned=Array.isArray(saved.owned)?[...new Set(saved.owned.filter(id=>items.items[id]))]:fresh.owned
+  const s=saved.stain
+  const stain=s&&rooms[s.room]&&roundCoins(s.amount)>0&&Number.isFinite(s.x)&&Number.isFinite(s.y)
+    ?{room:s.room,x:s.x,y:s.y,amount:roundCoins(s.amount)}:null
+  return {bag:{currency:roundCoins(saved.currency),owned},stain}
+}
+function saveBag(){
+  try{storage.setItem(BAG_KEY,JSON.stringify({...bag,stain}))}catch{}
+}
+function toast(text){
+  notice={text,until:performance.now()+2400}
+}
+function collectDrops(){
+  const drop=dropsFor(c,enemies[w.room]||'hound',Math.random())
+  bag=earn(bag,drop);saveBag()
+  const parts=[]
+  if(drop.currency)parts.push('+ '+drop.currency+' 余烬')
+  for(const id of drop.items)parts.push('+ '+c.build.items[id][1])
+  if(parts.length)toast(parts.join('　'))
+}
+function dropStain(){
+  const next=spawnStain(bag,{room:w.room,x:Math.round(w.hero.x),y:Math.round(w.hero.y)})
+  bag=next.bag;stain=next.stain;saveBag()
+}
+function recoverStain(){
+  toast('回收 '+stain.amount+' 余烬')
+  const next=recover(bag,stain)
+  bag=next.bag;stain=next.stain;saveBag()
+}
+function drawStain(){
+  if(!stain||stain.room!==w.room)return
+  const pulse=.6+.4*Math.sin(performance.now()*.006)
+  ctx.save()
+  ctx.shadowColor='#ffcf8a';ctx.shadowBlur=14*pulse
+  ctx.fillStyle='#ffcf8a'
+  for(const [dx,dy,r] of [[-7,0,3],[0,-4,4],[7,1,3]]){ctx.beginPath();ctx.arc(stain.x+dx,stain.y-dy,r,0,Math.PI*2);ctx.fill()}
+  ctx.shadowBlur=0
+  ctx.fillStyle='#ffe9a8';ctx.textAlign='center';ctx.font='500 12px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui'
+  ctx.fillText(stain.amount+' 余烬',stain.x,stain.y-24)
+  ctx.restore()
+}
+function drawNotice(){
+  if(!notice)return
+  if(performance.now()>=notice.until){notice=null;return}
+  ctx.save()
+  ctx.font='500 14px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui'
+  ctx.textAlign='center';ctx.textBaseline='middle'
+  const width=ctx.measureText(notice.text).width+36
+  ctx.fillStyle='#040f1cd9';ctx.fillRect(480-width/2,318,width,26)
+  ctx.strokeStyle='#c9a94f88';ctx.lineWidth=1;ctx.strokeRect(480-width/2+.5,318.5,width-1,25)
+  ctx.fillStyle='#ffe9a8';ctx.fillText(notice.text,480,331)
+  ctx.restore()
 }
 function audio(id){
   if(!muted)sounds.play(id)
@@ -58,6 +121,8 @@ function paint(){
   else if(mode==='wardrobe')drawWardrobe(ctx,outfit,c)
   else{
     paintGame(ctx,w,art,{debug,still:reduced.matches})
+    drawStain()
+    drawNotice()
     updateRoute()
   }
 }
@@ -72,6 +137,7 @@ function resize(){
 }
 function pause(next){
   if(next==='paused')checkpoint()
+  if(next==='lost')dropStain()
   mode=next
   w.pending=0
   input.clear()
@@ -108,7 +174,7 @@ function start(retry=false){
   paint()
 }
 function openPanel(name){
-  if(name==='wardrobe')outfit=openWardrobe(c,w)
+  if(name==='wardrobe')outfit={...openWardrobe(c,w),bag}
   mode=name
   input.clear()
   timer.reset()
@@ -145,6 +211,8 @@ function frame(now){
       w=stepRoom(w,input.sample(),c)
       if(old!==w.room){music.setRoom(w.room);syncAudio()}
       w.events.forEach(id=>audio(soundOf[id]??id))
+      if(w.events.includes('reward')&&w.ashes)collectDrops()
+      if(!w.result&&atStain(stain,w.room,w.hero.x,w.hero.y))recoverStain()
       if(w.events.some(id=>saveEvents.has(id))||w.swapAt===w.tick-1&&!w.stop)checkpoint()
     })
     paint()
@@ -161,13 +229,19 @@ async function boot(){
     if(!res.ok)throw Error(path+' '+res.status)
     return res.json()
   }
-  const [config,manifest,images]=await Promise.all([read('data/demo-v1.json'),read('assets/manifest.json'),loadArt()])
-  c=config;art=images
+  const [config,items,manifest,images]=await Promise.all([read('data/demo-v1.json'),loadItems(),read('assets/manifest.json'),loadArt()])
+  const bad=validateItems(items)
+  if(bad.length)throw Error('data/items.json：'+bad[0])
+  c=applyItems(config,items);art=images
   sounds=soundBank(manifest.sounds)
   timer=clock(c.tickHz,c.maxCatchUpTicks)
   let build
+  bag=newBag(items);stain=null
   try{
     storage=window.localStorage
+    const saved=loadBag(items)
+    bag=saved.bag;stain=saved.stain
+    saveBag()
     const gear=JSON.parse(storage.getItem('abyss.gear'))
     if(gear)build=resolveBuild(c,gear,'stone')
   }catch{}

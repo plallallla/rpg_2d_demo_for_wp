@@ -4,8 +4,12 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {readSave} from '../src/adventure/save.mjs'
+import {applyItems, validateItems} from '../src/adventure/items.mjs'
 const json=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'))
-const c=json('data/demo-v1.json')
+// 页面启动时把 data/items.json 装进配置；测试读档也用同一份配置
+const items=json('data/items.json')
+assert.deepEqual(validateItems(items),[])
+const c=applyItems(json('data/demo-v1.json'),items)
 const store=new Map()
 const storage={getItem:key=>store.get(key)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}
 

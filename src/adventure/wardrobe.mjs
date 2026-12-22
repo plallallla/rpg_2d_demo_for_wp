@@ -123,6 +123,7 @@ function header(ctx,s,c,preview){
   const changed=wardrobeChanged(s,c),surface=c.build.surfaces[s.surface]?.[0]??s.surface
   const marks=['重量 '+fixed(preview?.weight,1)+' / '+fixed(preview?.capacity,1)+' kg','表面 '+surface,
     '预设 '+(s.preset??'自定义'),changed?changed+' 处未应用':'与当前装束一致']
+  if(c.economy)marks.push(c.economy.currency+' '+(s.bag?.currency??0))
   text(ctx,marks.join('　·　'),480,70,changed?amber:dim,12,'center')
 }
 function slotPanel(ctx,s,c,slots,index){

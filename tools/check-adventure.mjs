@@ -6,6 +6,7 @@ import {resolve,relative,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {rooms,enemies,progress,travel,reward,gates,platforms,bells,lectern,shrine} from '../src/adventure/route.mjs'
 import {DEFAULT_ROOMS,validateRooms} from '../src/adventure/room-format.mjs'
+import {validateItems} from '../src/adventure/items.mjs'
 import {lore} from '../src/adventure/lore.mjs'
 import {sheets,backgrounds} from '../src/adventure/art.mjs'
 import {soundNames,soundURL} from '../src/adventure/soundbank.mjs'
@@ -35,6 +36,9 @@ for(const id of Object.keys(soundNames))asset(fileURLToPath(soundURL(id)))
 const level=JSON.parse(readFileSync(resolve(root,'data/rooms.json'),'utf8'))
 assert.deepEqual(level,DEFAULT_ROOMS,'data/rooms.json differs from DEFAULT_ROOMS')
 assert.deepEqual(validateRooms(level),[],'data/rooms.json failed validation')
+// 装备数据表：页面启动时 fetch（不走 href/src/import），这里显式校验
+const itemsRaw=readFileSync(resolve(root,'data/items.json'),'utf8')
+assert.deepEqual(validateItems(JSON.parse(itemsRaw),undefined,itemsRaw),[],'data/items.json failed validation')
 assert.equal(rooms.length,lore.length)
 assert.equal(rooms.length,enemies.length)
 assert.equal(rooms.length,backgrounds.length*2)

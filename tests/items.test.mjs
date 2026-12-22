@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {resolveBuild} from '../src/sim/build.mjs'
 import {createWorld, step} from '../src/sim/world.mjs'
 import {applyItems, loadItems, validateItems, itemCost, sourceOf, shopStock, dropPool, dropsFor,
-  newBag, canAfford, buy, earn, LIMITS} from '../src/adventure/items.mjs'
+  newBag, canAfford, buy, earn, dropStain, recoverStain, atStain, LIMITS} from '../src/adventure/items.mjs'
 import {openWardrobe, editWardrobe, commitWardrobe, drawWardrobe, itemPool} from '../src/adventure/wardrobe.mjs'
 import {rooms, names as foeNames} from '../src/adventure/route.mjs'
 
@@ -309,4 +309,32 @@ test('配装页读的是 applyItems 后的 18 个槽位，960×540 内排得下�
   })
   editWardrobe(s,'Digit9',c)
   assert.ok(names.includes(s.preset),'越界预设不改状态')
+})
+
+test('死亡掉落：余烬留在倒下的位置，回去可回收，没回收再死一次就消失（GDD §5.1）',()=>{
+  const where={room:1,x:400,y:450}
+  const first=dropStain(earn(newBag(data),dropsFor(data,'boss',.3)),where)
+  assert.equal(first.bag.currency,0)
+  assert.equal(first.stain.amount,30+dropsFor(data,'boss',.3).currency)
+  assert.equal(first.stain.room,1)
+  assert.equal(atStain(first.stain,1,where.x+30,where.y-40),true,'同房走到旁边即可回收')
+  assert.equal(atStain(first.stain,1,where.x+40,where.y),false,'离太远不回收')
+  assert.equal(atStain(first.stain,2,where.x,where.y),false,'别的房间不回收')
+  const back=recoverStain(first.bag,first.stain)
+  assert.equal(back.stain,null)
+  assert.equal(back.bag.currency,first.stain.amount)
+  assert.equal(back.bag.owned.length,newBag(data).owned.length,'装备不掉')
+  const again=dropStain(first.bag,{room:3,x:100,y:450})
+  assert.equal(again.stain,null,'身无余烬再死：上一次的消失')
+  const stash=dropStain(earn(first.bag,{currency:7}),where)
+  assert.equal(stash.bag.currency,0)
+  assert.equal(stash.stain.amount,7,'只掉这一趟新捡的')
+})
+test('配装间标题行显示当前余烬',()=>{
+  const s={...openWardrobe(c,null),bag:{currency:57,owned:[]}}
+  const ctx=mock()
+  drawWardrobe(ctx,s,c)
+  const line=ctx.texts.map(t=>t.str).find(str=>str.includes('余烬 57'))
+  assert.ok(line,'标题行应含「余烬 57」')
+  assert.ok(line.includes('重量')&&line.includes('预设'),'与原有信息同一行')
 })

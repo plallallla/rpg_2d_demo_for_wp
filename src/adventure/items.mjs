@@ -186,3 +186,14 @@ export function earn(bag,loot){
   for(const id of Array.isArray(loot?.items)?loot.items:[])if(!owned.includes(id))owned.push(id)
   return {currency:coins(bag)+(Number.isFinite(loot?.currency)?Math.max(0,Math.trunc(loot.currency)):0),owned}
 }
+
+// 死亡掉落（GDD §5.1）：全部余烬留在倒下的位置；没带余烬再死一次，上一次的就消失。
+export function dropStain(bag,where){
+  const amount=coins(bag)
+  return {bag:{...bag,currency:0},stain:amount>0?{room:where.room,x:where.x,y:where.y,amount}:null}
+}
+export function recoverStain(bag,stain){
+  if(!stain)return {bag,stain}
+  return {bag:{...bag,currency:coins(bag)+stain.amount},stain:null}
+}
+export const atStain=(stain,room,x,y)=>!!stain&&stain.room===room&&Math.abs(x-stain.x)<36&&Math.abs(y-stain.y)<64
