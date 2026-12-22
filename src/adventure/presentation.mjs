@@ -10,6 +10,7 @@ import {effects,belt} from './feedback.mjs'
 import {rooms,gates,goal,platforms,shrine,branchTarget,hiddenProp} from './route.mjs'
 import {veilBack,veilProps,veilFront,veilNotes,veilHud,enemyTitle} from './veil-fx.mjs'
 import {PEEK} from './veil.mjs'
+import {foe,isBoss} from './ai.mjs'
 import {close} from './game.mjs'
 
 const gold='#ebd5a2'
@@ -63,7 +64,8 @@ function interfaceLayer(ctx,w){
   text(ctx,w.ward?'魂灯庇护':'魂灯',106,55,'#b7d5d3',11,'left')
   if(e){
     bar(ctx,925,e.hp/e.maxHp,'#ef6664',true)
-    text(ctx,enemyTitle(w,e.type)+(e.type==='boss'?'    '+(e.phase===2?'Ⅱ':'Ⅰ'):''),902,21,w.veil.index>=PEEK?'#e4c6ff':'#ffe0cd',13,'right')
+    // 敌名：路线表的 names / trueNames，未登记的新敌人回退到图鉴 name；Boss 显示阶段
+    text(ctx,(enemyTitle(w,e.type)||foe(w.physics,e.type)?.name||e.type)+(isBoss(e.type,w.physics)?'    '+(e.phase===2?'Ⅱ':'Ⅰ'):''),902,21,w.veil.index>=PEEK?'#e4c6ff':'#ffe0cd',13,'right')
     text(ctx,Math.ceil(e.hp)+' / '+e.maxHp,740,21,'#eed4c0',12,'left')
   }
   ctx.shadowColor='#000';ctx.shadowBlur=6
@@ -85,7 +87,7 @@ function interfaceLayer(ctx,w){
   const object=branchTarget(w.room,p,a=>close(w,a))
   const instruction=object?'F  ·  '+object.label:lamp?'F  ·  点亮魂灯并休息':rest?'F  ·  休息 · 疯狂降至 35，清除诅咒':
     hidden?'F  ·  '+hidden.label:near?(near.lock||'F  ·  '+near.label):
-    e?(e.type==='guard'||e.type==='boss'?'正面有甲 · 蓄力或绕背':'近战补弹 · 留意金环'):'F  ·  交互'
+    e?((e.armour??(e.type==='guard'||e.type==='boss'))?'正面有甲 · 蓄力或绕背':'近战补弹 · 留意金环'):'F  ·  交互'
   text(ctx,goal(w.room,p),480,510,'#faf1d5')
   text(ctx,advice(w)||instruction,933,510,e?.parryOpen?'#ffe682':'#b7dcd9',14,'right')
   ctx.restore()

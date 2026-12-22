@@ -2,7 +2,9 @@ import {resolveBuild} from '../sim/build.mjs'
 import {loadArt} from './art.mjs'
 import {paintGame,titleArt} from './presentation.mjs'
 import {createMusic} from './music.mjs'
-import {enter,stepRoom} from './game.mjs'
+import {enter,stepRoom,weapons,guns} from './game.mjs'
+import {drawLoadout} from './weapon.mjs'
+import {validateBestiary} from './ai.mjs'
 import {progress,rooms,togglePin,enemies} from './route.mjs'
 import {drawAtlas} from './atlas.mjs'
 import {soundBank} from './soundbank.mjs'
@@ -121,6 +123,7 @@ function paint(){
   else if(mode==='wardrobe')drawWardrobe(ctx,outfit,c)
   else{
     paintGame(ctx,w,art,{debug,still:reduced.matches})
+    drawLoadout(ctx,w,c)   // 5 近战 + 3 枪械装备栏（覆盖旧 3 格栏）
     drawStain()
     drawNotice()
     updateRoute()
@@ -229,10 +232,11 @@ async function boot(){
     if(!res.ok)throw Error(path+' '+res.status)
     return res.json()
   }
-  const [config,items,manifest,images]=await Promise.all([read('data/demo-v1.json'),loadItems(),read('assets/manifest.json'),loadArt()])
+  const [config,items,manifest,images,bestiary]=await Promise.all([read('data/demo-v1.json'),loadItems(),read('assets/manifest.json'),loadArt(),read('data/bestiary.json')])
   const bad=validateItems(items)
   if(bad.length)throw Error('data/items.json：'+bad[0])
   c=applyItems(config,items);art=images
+  c.bestiary=validateBestiary(bestiary,c.moves)   // 敌人图鉴：结构校验后挂到 c.bestiary
   sounds=soundBank(manifest.sounds)
   timer=clock(c.tickHz,c.maxCatchUpTicks)
   let build
@@ -296,9 +300,14 @@ async function boot(){
     if(e.code==='Tab'&&!e.shiftKey&&mode==='play')return openPanel('map')
     if(e.code==='KeyB'&&mode==='play')return openPanel('wardrobe')
     if(e.code==='KeyH'){debug=!debug;paint()}
-    if(mode==='play'&&/^Digit[123]$/.test(e.code)){
-      w.switchTo=['blade','great','spear'][Number(e.code.at(-1))-1]
-      w.swapUntil=w.tick+24
+    // 1–5 直选近战（等空闲再换），6–8 直选枪械（立即换）；E / X / 滚轮 轮换见 input.js 与 stepRoom
+    if(mode==='play'&&/^Digit[1-5]$/.test(e.code)){
+      const id=Object.keys(weapons)[Number(e.code.at(-1))-1]
+      if(id){w.switchTo=id;w.swapUntil=w.tick+24}
+    }
+    if(mode==='play'&&/^Digit[6-8]$/.test(e.code)){
+      const id=Object.keys(guns)[Number(e.code.at(-1))-6]
+      if(id){w.gunTo=id;w.gunSwapUntil=w.tick+1}
     }
     if(e.code==='Enter'&&mode!=='play'&&!e.target.closest('button,a')){e.preventDefault();start()}
     if(e.code==='Escape'){if(mode==='play')pause('paused');else if(mode==='paused')start()}

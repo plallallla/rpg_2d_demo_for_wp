@@ -1,5 +1,7 @@
-// 脚点锚定的实体框；战斗和调试均使用逻辑像素。
-const sizes={hound:[25,43],guard:[22,83],seer:[16,78],boss:[24,94]}
+// 脚点锚定的实体框；战斗和调试均使用逻辑像素。[半宽, 高]
+const sizes={hound:[25,43],guard:[22,83],seer:[16,78],boss:[24,94],
+  wretch:[20,36],bellower:[24,86],moth:[26,36],pilgrim:[26,92],chorister:[18,78],hollow:[24,88],stitcher:[28,96],gazer:[18,80],shade:[20,84],
+  bishop:[34,120],bellspirit:[30,100]}
 export function body(actor){
   const [r,height]=sizes[actor.type]||[16,76]
   return {left:actor.x-r,right:actor.x+r,top:actor.y-height,bottom:actor.y}
@@ -27,14 +29,17 @@ export function separate(w,moving){
     if(Math.abs(e.x-h.x)<gap)h.x=e.x-dir*gap
   }
 }
+// 射击判定文案。射程 / 高度带 / 耗弹从 w.gunSpec（当前枪械表，game.enter 挂上）读，缺省按短铳。
+// 霸体招式（e.parryable===false）不开金环，提示不可枪反。
 export function aim(w){
-  const h=w.hero,e=w.knight
-  if(!w.ammo)return '空仓 · 近战补弹'
+  const h=w.hero,e=w.knight,g=w.gunSpec||{},reach=g.reach??230,cost=g.cost??1
+  if(w.ammo<cost)return '空仓 · 近战补弹'
   if(!e)return '射击'
   if((e.x-h.x)*h.facing<0)return '背向目标'
-  if(Math.abs(e.x-h.x)>230)return '超出射程'
-  if(!intersects(strike(h,h.facing,230,50,30),body(e)))return '高度不符'
+  if(Math.abs(e.x-h.x)>reach)return '超出射程'
+  if(!intersects(strike(h,h.facing,reach,50,30),body(e)))return '高度不符'
   if(e.parryOpen)return '弹反'
+  if(e.state==='wind'&&e.parryable===false)return '不可枪反'
   if(e.state==='wind')return '过早'
   if(e.state==='act')return '过晚'
   return '射击'
@@ -56,10 +61,21 @@ export function hurtHero(w,dmg,kb,fromX){
   w.events.push('hurt')
   return true
 }
+// 弱点规则（图鉴 weak，经 e.weakSpec 传入；ai.mjs 再导出）：states 含当前状态或 'stun'（硬直 / 破部位中）即命中，
+// moves 限定刚使出的招式，behind 允许背后。无规则的对象走旧判定。
+export function weakOpen(w,e,spec,behind){
+  const states=spec.states??[]
+  const hit=states.includes(e.state)||(states.includes('stun')&&(e.stunUntil>w.tick||e.executeUntil>w.tick))
+  if(!hit)return false
+  if(spec.behind&&behind)return true
+  return !spec.moves||spec.moves.includes(e.moveId)
+}
 export function weaknessOpen(w){
   const e=w.knight,h=w.hero
   if(!e||e.hp<=0)return false
+  if(e.markUntil>w.tick)return true            // 长瞳标记：弱点持续到标记到期
   const behind=(h.x-e.x)*e.facing<0
+  if(e.weakSpec)return weakOpen(w,e,e.weakSpec,behind)
   if(e.type==='hound')return e.state==='rec'
   if(e.type==='seer')return e.state==='wind'
   return e.state==='rec'||behind

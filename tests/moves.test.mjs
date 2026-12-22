@@ -38,12 +38,12 @@ test('招式表结构：默认表与数据都通过校验，缺字段 / 坏值 /
 
 test('行为种类覆盖：每条招式的 kind 都有实现，每个种类都被至少一条招式用到',()=>{
   const used=new Set()
-  for(const type of FOES)for(const m of moveTable(c,type)){
+  for(const type of Object.keys(c.moves.enemies))for(const m of moveTable(c,type)){   // P2：图鉴 15 种敌人（原 FOES 4 种）
     assert.equal(typeof KINDS[m.kind],'function',type+'.'+m.id+' 缺实现')
     used.add(m.kind)
   }
   assert.deepEqual([...used].sort(),Object.keys(KINDS).sort())
-  assert.equal(Object.keys(KINDS).length,10)
+  assert.equal(Object.keys(KINDS).length,12)   // P2 新增 dive / hop
 })
 
 test('缺 c 时回退到模块内默认表，未知敌人给空表，未知武器回退快刀',()=>{

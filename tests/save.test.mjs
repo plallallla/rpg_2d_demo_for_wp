@@ -134,7 +134,7 @@ test('损坏、未知版本、越界字段一律不崩', () => {
   assert.equal(bad('[]'), null)
   assert.equal(bad('null'), null)
 
-  s.map.set(saveKey(), JSON.stringify({v: 2, room: 0, weapon: 'fists', p: {bells: 99, madness: 999}}))
+  s.map.set(saveKey(), JSON.stringify({v: 2, room: 0, weapon: 'nope', p: {bells: 99, madness: 999}}))   // P2：fists 已是合法武器，未知武器改用 nope
   const clamped = readSave(s, c)
   assert.equal(clamped.weapon, 'blade')
   assert.equal(clamped.p.bells, 3)

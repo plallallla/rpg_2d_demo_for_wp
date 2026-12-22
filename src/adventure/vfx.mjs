@@ -1,7 +1,7 @@
 // Combat visuals use fixed-step ages and capture world coordinates at emission.
 // No timers, random values, or hit tests in the rendering path.
 import {bloom} from './art.mjs'
-export const tint={blade:'#67ebff',great:'#cb93ff',spear:'#ffcd67'}
+export const tint={blade:'#67ebff',great:'#cb93ff',spear:'#ffcd67',chain:'#dfe9ff',fists:'#ff9fcf'}
 const tau=Math.PI*2
 const out=t=>1-(1-t)**3
 const roll=i=>(Math.sin(i*457.1)*921.1%1+1)%1

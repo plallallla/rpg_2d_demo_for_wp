@@ -2,6 +2,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { DEFAULT_TABLE, KINDS, validateTable } from '../src/adventure/moves.mjs';
+import { DEFAULT_BESTIARY, validateBestiary } from '../src/adventure/ai.mjs';
 
 const root = new URL('../', import.meta.url);
 const json = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
@@ -70,7 +71,18 @@ for (const [type,list] of Object.entries(c.moves.enemies)) {
   assert(list[list.length-1].veil === 2, type+' 最后一招应为沉沦强化招');
   assert(list.every(m => KINDS[m.kind]), type+' 有未实现的 kind');
 }
-for (const id of ['blade','great','spear']) assert(c.moves.weapons[id], 'moves.weapons.'+id);
+for (const id of ['blade','great','spear','chain','fists']) assert(c.moves.weapons[id], 'moves.weapons.'+id);
+// 枪械表：短铳必须存在（未知枪械的回退），散炮 / 长瞳带专属字段
+assert(c.moves.guns?.pistol, 'moves.guns.pistol');
+for (const id of ['scatter','rifle']) assert(c.moves.guns[id], 'moves.guns.'+id);
+assert(c.moves.guns.scatter.pellets > 1 && c.moves.guns.rifle.charge, 'guns 专属字段');
+assert(Object.keys(KINDS).length === 12, 'KINDS 应为 12 种（含 dive / hop）');
+// 敌人图鉴：data/bestiary.json = ai.mjs 的回退表；结构校验 + 招式引用一致；每种敌人在招式表里有条目
+const bestiary = json('data/bestiary.json');
+assert.deepEqual(DEFAULT_BESTIARY, bestiary, 'ai.mjs 的回退图鉴与 data/bestiary.json 不一致');
+validateBestiary(bestiary, c.moves);
+for (const type of Object.keys(bestiary.foes)) assert(c.moves.enemies[type], 'bestiary.foes.'+type+' 没有招式表');
+for (const type of Object.keys(c.moves.enemies)) assert(bestiary.foes[type], 'moves.enemies.'+type+' 没有图鉴条目');
 const names = new Set();
 for (const row of fixtures.cases) {
   const input = {...fixtures.defaults,...row.input};
@@ -81,4 +93,5 @@ for (const row of fixtures.cases) {
     between(ammo,0,g.capacity) && between(madness,0,m.cap) && between(lock,0,600),row.name);
 }
 console.log('Preflight OK:', ids.size,'moves,',images.length,'images,',
-  c.presentation.sounds.length,'sounds,',names.size,'fixture rows,',stances,'adventure moves (structure only)');
+  c.presentation.sounds.length,'sounds,',names.size,'fixture rows,',stances,'adventure moves,',
+  Object.keys(DEFAULT_BESTIARY.foes).length,'foes (structure only)');

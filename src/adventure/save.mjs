@@ -2,14 +2,16 @@
 import {rooms, enemies, bells, gates, progress, reward, shrine, trueNames, hiddenProp} from './route.mjs'
 import {CURSES} from './veil.mjs'
 import {weapons} from './game.mjs'
+import {isBoss} from './ai.mjs'
 import {resolveBuild, family} from '../sim/build.mjs'
 
 export const SAVE_VERSION = 2
 const GAME = 'abyss_echo'
 const ALL = rooms.map((_, id) => id)
-const BOSS = enemies.indexOf('boss')
+// 终战房间 = 图鉴 role 为 boss 的敌人所在房间（断誓骑士 / 缝尸主教 / 倒悬钟灵）
+const BOSSES = new Set(enemies.flatMap((type, id) => (isBoss(type) ? [id] : [])))
 // 终战房间一旦留在 cleared 里，读档后 enter() 不再生成 Boss，这一局就再也打不完。
-const KEEPABLE = ALL.filter(id => enemies[id] && id !== BOSS)
+const KEEPABLE = ALL.filter(id => enemies[id] && !BOSSES.has(id))
 const SHRINES = ALL.filter(id => shrine(id))
 const MAX_BELLS = bells.length
 const DEFAULT_WEAPON = Object.keys(weapons)[0]
@@ -86,7 +88,7 @@ function reachable(p) {
 }
 
 // 非法房间退到能走得通的深处，但绝不把人直接丢进没有出口的终战房间。
-const rescue = open => [...open].sort((a, b) => b - a).find(id => id !== BOSS) ?? 0
+const rescue = open => [...open].sort((a, b) => b - a).find(id => !BOSSES.has(id)) ?? 0
 
 // 旧版记录没有 visited：按必然到过的房间补一份，图钉才有东西可钉。
 function impliedRooms(p, room) {

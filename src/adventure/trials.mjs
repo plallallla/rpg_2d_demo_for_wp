@@ -2,6 +2,7 @@
 import {enter,stepRoom} from './game.mjs'
 import {progress,names} from './route.mjs'
 import {createEnemy} from './enemy.mjs'
+import {isBoss} from './ai.mjs'
 import {resolveBuild} from '../sim/build.mjs'
 
 export const TYPES=['hound','guard','seer','boss']
@@ -25,7 +26,7 @@ const STEP={edge:.12,body:20,swift:.08}
 
 export const waveInfo=wave=>{
   const slot=(wave-1)%CYCLE,cycle=Math.floor((wave-1)/CYCLE)+1,type=TYPES[slot]
-  return {wave,cycle,slot,type,room:ARENAS[slot],boss:type==='boss',name:names[type],
+  return {wave,cycle,slot,type,room:ARENAS[slot],boss:isBoss(type),name:names[type],
     hpMul:1+.25*(wave-1),grace:Math.max(18,55-4*(wave-1))}
 }
 export const damageMul=run=>1+STEP.edge*run.upgrades.edge

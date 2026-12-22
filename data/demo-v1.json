@@ -384,10 +384,710 @@
           "backDmg": 10,
           "backDist": 280
         }
+      ],
+      "wretch": [
+        {
+          "id": "skitter",
+          "label": "爬扑",
+          "veil": 0,
+          "weight": 3,
+          "wind": 14,
+          "act": 12,
+          "rec": 22,
+          "range": 300,
+          "kind": "lunge",
+          "step": 11,
+          "reach": 34,
+          "top": 40,
+          "bottom": 0,
+          "dmg": 7,
+          "kb": 5
+        },
+        {
+          "id": "rend",
+          "label": "撕抓",
+          "veil": 1,
+          "weight": 2,
+          "after": "skitter",
+          "chain": 0.55,
+          "wind": 10,
+          "act": 8,
+          "rec": 20,
+          "range": 70,
+          "kind": "strike",
+          "reach": 52,
+          "top": 44,
+          "bottom": 0,
+          "dmg": 8,
+          "kb": 4
+        },
+        {
+          "id": "shriek",
+          "label": "尖啸",
+          "veil": 2,
+          "weight": 2,
+          "wind": 30,
+          "act": 6,
+          "rec": 26,
+          "range": 400,
+          "kind": "wave",
+          "xOffset": 24,
+          "vx": 6,
+          "life": 48
+        }
+      ],
+      "bellower": [
+        {
+          "id": "toll",
+          "label": "钟鸣弹",
+          "veil": 0,
+          "weight": 3,
+          "wind": 48,
+          "act": 14,
+          "rec": 14,
+          "range": 470,
+          "kind": "shot",
+          "dir": 1,
+          "aim": true,
+          "vx": 2.4,
+          "dmg": 20,
+          "kb": 9
+        },
+        {
+          "id": "clapper",
+          "label": "钟摆砸",
+          "veil": 1,
+          "weight": 2,
+          "wind": 34,
+          "act": 12,
+          "rec": 34,
+          "range": 96,
+          "kind": "slam",
+          "step": 4,
+          "reach": 92,
+          "dmg": 16,
+          "xOffset": 30,
+          "vx": 4.8,
+          "life": 44,
+          "waveDmg": 12,
+          "waveKb": 6
+        },
+        {
+          "id": "doubleToll",
+          "label": "双钟",
+          "veil": 2,
+          "weight": 2,
+          "wind": 44,
+          "act": 30,
+          "rec": 16,
+          "range": 470,
+          "kind": "volley",
+          "dir": 1,
+          "aim": true,
+          "ticks": [
+            1,
+            16
+          ],
+          "vx": [
+            2.4,
+            2.8
+          ],
+          "dmg": 14,
+          "kb": 8
+        }
+      ],
+      "moth": [
+        {
+          "id": "dive",
+          "label": "俯冲",
+          "veil": 0,
+          "weight": 3,
+          "wind": 22,
+          "act": 26,
+          "rec": 26,
+          "range": 340,
+          "kind": "dive",
+          "step": 7,
+          "drop": 9,
+          "reach": 40,
+          "top": 50,
+          "bottom": 0,
+          "dmg": 9,
+          "kb": 5,
+          "floor": 18
+        },
+        {
+          "id": "dust",
+          "label": "鳞粉波",
+          "veil": 1,
+          "weight": 2,
+          "wind": 26,
+          "act": 8,
+          "rec": 18,
+          "range": 440,
+          "kind": "wave",
+          "xOffset": 26,
+          "vx": 4.8,
+          "life": 56,
+          "waveDmg": 8,
+          "waveKb": 4
+        },
+        {
+          "id": "returnDive",
+          "label": "回旋俯冲",
+          "veil": 2,
+          "weight": 2,
+          "after": "dive",
+          "chain": 0.6,
+          "wind": 12,
+          "act": 24,
+          "rec": 22,
+          "range": 360,
+          "kind": "dive",
+          "step": 8,
+          "drop": 9,
+          "reach": 42,
+          "top": 50,
+          "bottom": 0,
+          "dmg": 11,
+          "kb": 6,
+          "floor": 18
+        }
+      ],
+      "pilgrim": [
+        {
+          "id": "pilgrimSweep",
+          "label": "横扫",
+          "veil": 0,
+          "weight": 3,
+          "wind": 36,
+          "act": 10,
+          "rec": 36,
+          "range": 110,
+          "kind": "sweep",
+          "reach": 100,
+          "top": 80,
+          "bottom": 12,
+          "dmg": 18,
+          "kb": 7,
+          "parryable": false
+        },
+        {
+          "id": "stomp",
+          "label": "踏地",
+          "veil": 1,
+          "weight": 2,
+          "wind": 30,
+          "act": 12,
+          "rec": 38,
+          "range": 90,
+          "kind": "slam",
+          "step": 3,
+          "reach": 84,
+          "dmg": 14,
+          "xOffset": 26,
+          "vx": 4.6,
+          "life": 40,
+          "waveDmg": 10,
+          "waveKb": 5
+        },
+        {
+          "id": "confess",
+          "label": "忏悔重扫",
+          "veil": 2,
+          "weight": 2,
+          "wind": 34,
+          "act": 12,
+          "rec": 40,
+          "range": 130,
+          "kind": "cleave",
+          "reach": 112,
+          "dmg": 20,
+          "xOffset": 28,
+          "vx": 5,
+          "life": 50,
+          "waveDmg": 12,
+          "parryable": false
+        }
+      ],
+      "chorister": [
+        {
+          "id": "trio",
+          "label": "三连唱",
+          "veil": 0,
+          "weight": 3,
+          "wind": 36,
+          "act": 32,
+          "rec": 12,
+          "range": 470,
+          "kind": "volley",
+          "dir": 1,
+          "aim": true,
+          "ticks": [
+            1,
+            12,
+            24
+          ],
+          "vx": [
+            3.4,
+            3.4,
+            3.8
+          ],
+          "dmg": 8,
+          "kb": 3
+        },
+        {
+          "id": "recoil",
+          "label": "后跃",
+          "veil": 0,
+          "weight": 1,
+          "after": "trio",
+          "chain": 0.8,
+          "wind": 10,
+          "act": 20,
+          "rec": 12,
+          "range": 600,
+          "kind": "hop",
+          "step": 7,
+          "vy": 7,
+          "gravity": 0.7,
+          "back": true
+        },
+        {
+          "id": "descant",
+          "label": "高声部",
+          "veil": 1,
+          "weight": 2,
+          "wind": 30,
+          "act": 36,
+          "rec": 12,
+          "range": 470,
+          "kind": "volley",
+          "dir": 1,
+          "aim": true,
+          "ticks": [
+            1,
+            10,
+            20,
+            30
+          ],
+          "vx": [
+            3.2,
+            3.6,
+            3.2,
+            4
+          ],
+          "dmg": 7,
+          "kb": 3
+        },
+        {
+          "id": "anthem",
+          "label": "回声咏叹",
+          "veil": 2,
+          "weight": 2,
+          "wind": 40,
+          "act": 30,
+          "rec": 20,
+          "range": 640,
+          "kind": "echo",
+          "dir": 1,
+          "aim": true,
+          "ticks": [
+            1,
+            14
+          ],
+          "vx": 3.4,
+          "dmg": 8,
+          "backTick": 8,
+          "backVx": 3,
+          "backDmg": 8,
+          "backDist": 240,
+          "kb": 3
+        }
+      ],
+      "hollow": [
+        {
+          "id": "hollowThrust",
+          "label": "突刺",
+          "veil": 0,
+          "weight": 3,
+          "wind": 24,
+          "act": 14,
+          "rec": 28,
+          "range": 200,
+          "kind": "lunge",
+          "step": 8,
+          "reach": 66,
+          "top": 80,
+          "bottom": 8,
+          "dmg": 15,
+          "kb": 5,
+          "swing": true
+        },
+        {
+          "id": "hollowSweep",
+          "label": "收势横扫",
+          "veil": 1,
+          "weight": 2,
+          "after": "hollowThrust",
+          "chain": 0.7,
+          "wind": 14,
+          "act": 10,
+          "rec": 28,
+          "range": 120,
+          "kind": "sweep",
+          "reach": 100,
+          "top": 78,
+          "bottom": 10,
+          "dmg": 12,
+          "kb": 5
+        },
+        {
+          "id": "hollowCharge",
+          "label": "空壳冲锋",
+          "veil": 2,
+          "weight": 2,
+          "wind": 36,
+          "act": 28,
+          "rec": 36,
+          "range": 440,
+          "kind": "lunge",
+          "step": 8,
+          "reach": 42,
+          "top": 84,
+          "bottom": 0,
+          "dmg": 17,
+          "kb": 8
+        }
+      ],
+      "stitcher": [
+        {
+          "id": "stitchSlam",
+          "label": "砸地",
+          "veil": 0,
+          "weight": 3,
+          "wind": 40,
+          "act": 12,
+          "rec": 40,
+          "range": 92,
+          "kind": "slam",
+          "step": 3,
+          "reach": 90,
+          "dmg": 15,
+          "xOffset": 28,
+          "vx": 5,
+          "life": 42,
+          "waveDmg": 10
+        },
+        {
+          "id": "seamSlash",
+          "label": "缝线横斩",
+          "veil": 1,
+          "weight": 2,
+          "wind": 26,
+          "act": 12,
+          "rec": 34,
+          "range": 140,
+          "kind": "cleave",
+          "reach": 104,
+          "dmg": 16,
+          "xOffset": 30,
+          "vx": 5.2,
+          "life": 60,
+          "waveDmg": 10
+        },
+        {
+          "id": "nailRain",
+          "label": "尸钉雨",
+          "veil": 2,
+          "weight": 2,
+          "wind": 36,
+          "act": 30,
+          "rec": 16,
+          "range": 470,
+          "kind": "volley",
+          "dir": 1,
+          "aim": true,
+          "ticks": [
+            1,
+            10,
+            20
+          ],
+          "vx": [
+            3,
+            3.6,
+            3.2
+          ],
+          "dmg": 8,
+          "kb": 3
+        }
+      ],
+      "gazer": [
+        {
+          "id": "gazeShot",
+          "label": "窥视弹",
+          "veil": 0,
+          "weight": 3,
+          "wind": 40,
+          "act": 14,
+          "rec": 12,
+          "range": 470,
+          "kind": "shot",
+          "dir": 1,
+          "aim": true,
+          "vx": 3,
+          "dmg": 9,
+          "kb": 3
+        },
+        {
+          "id": "gazeTwin",
+          "label": "双瞳",
+          "veil": 1,
+          "weight": 2,
+          "wind": 36,
+          "act": 26,
+          "rec": 12,
+          "range": 470,
+          "kind": "volley",
+          "dir": 1,
+          "aim": true,
+          "ticks": [
+            1,
+            13
+          ],
+          "vx": [
+            3.2,
+            3.2
+          ],
+          "dmg": 8,
+          "kb": 3
+        },
+        {
+          "id": "pulse",
+          "label": "疯狂脉冲",
+          "veil": 2,
+          "weight": 2,
+          "wind": 34,
+          "act": 8,
+          "rec": 26,
+          "range": 440,
+          "kind": "wave",
+          "xOffset": 20,
+          "vx": 4.2,
+          "life": 60,
+          "both": true,
+          "waveDmg": 6,
+          "waveKb": 4
+        }
+      ],
+      "shade": [
+        {
+          "id": "shadeStab",
+          "label": "影刺",
+          "veil": 0,
+          "weight": 3,
+          "wind": 18,
+          "act": 10,
+          "rec": 24,
+          "range": 90,
+          "kind": "strike",
+          "reach": 60,
+          "top": 70,
+          "bottom": 0,
+          "dmg": 12,
+          "kb": 5
+        },
+        {
+          "id": "shadeDash",
+          "label": "影袭",
+          "veil": 1,
+          "weight": 2,
+          "after": "shadeStab",
+          "chain": 0.5,
+          "wind": 20,
+          "act": 16,
+          "rec": 26,
+          "range": 300,
+          "kind": "lunge",
+          "step": 9,
+          "reach": 40,
+          "top": 70,
+          "bottom": 0,
+          "dmg": 13,
+          "kb": 6
+        },
+        {
+          "id": "undertow",
+          "label": "暗潮",
+          "veil": 2,
+          "weight": 2,
+          "wind": 28,
+          "act": 8,
+          "rec": 26,
+          "range": 440,
+          "kind": "wave",
+          "xOffset": 16,
+          "vx": 4.6,
+          "life": 56,
+          "both": true,
+          "waveDmg": 9
+        }
+      ],
+      "bishop": [
+        {
+          "id": "coffinSlam",
+          "label": "砸棺",
+          "veil": 0,
+          "weight": 3,
+          "wind": 36,
+          "act": 12,
+          "rec": 36,
+          "range": 110,
+          "kind": "slam",
+          "step": 4,
+          "reach": 104,
+          "dmg": 18,
+          "xOffset": 30,
+          "vx": 5.4,
+          "life": 48,
+          "waveDmg": 12
+        },
+        {
+          "id": "twinSweep",
+          "label": "双缝臂横扫",
+          "veil": 0,
+          "weight": 3,
+          "wind": 28,
+          "act": 10,
+          "rec": 32,
+          "range": 140,
+          "kind": "sweep",
+          "reach": 118,
+          "top": 96,
+          "bottom": 10,
+          "dmg": 16,
+          "kb": 6
+        },
+        {
+          "id": "nailVolley",
+          "label": "尸钉三连",
+          "veil": 1,
+          "weight": 2,
+          "wind": 30,
+          "act": 34,
+          "rec": 18,
+          "range": 640,
+          "kind": "volley",
+          "dir": 1,
+          "aim": true,
+          "ticks": [
+            1,
+            12,
+            24
+          ],
+          "vx": [
+            3.6,
+            3.6,
+            4.2
+          ],
+          "dmg": 9,
+          "kb": 3
+        },
+        {
+          "id": "cryptQuake",
+          "label": "墓穴震波",
+          "veil": 2,
+          "weight": 2,
+          "wind": 40,
+          "act": 8,
+          "rec": 30,
+          "range": 640,
+          "kind": "wave",
+          "xOffset": 10,
+          "vx": 5.8,
+          "life": 90,
+          "both": true,
+          "waveDmg": 14,
+          "waveKb": 7,
+          "parryable": false
+        }
+      ],
+      "bellspirit": [
+        {
+          "id": "bellLeap",
+          "label": "跃钟",
+          "veil": 0,
+          "weight": 3,
+          "wind": 34,
+          "act": 30,
+          "rec": 32,
+          "range": 400,
+          "kind": "leap",
+          "vy": 13,
+          "step": 6.5,
+          "gravity": 0.72,
+          "dmg": 18,
+          "kb": 7,
+          "nearX": 80,
+          "nearY": 60
+        },
+        {
+          "id": "bellDive",
+          "label": "倒悬俯冲",
+          "veil": 0,
+          "weight": 3,
+          "wind": 26,
+          "act": 30,
+          "rec": 30,
+          "range": 420,
+          "kind": "dive",
+          "step": 8,
+          "drop": 10,
+          "reach": 46,
+          "top": 70,
+          "bottom": 0,
+          "dmg": 17,
+          "kb": 7,
+          "floor": 10
+        },
+        {
+          "id": "twinToll",
+          "label": "双向钟波",
+          "veil": 1,
+          "weight": 2,
+          "wind": 30,
+          "act": 8,
+          "rec": 26,
+          "range": 640,
+          "kind": "wave",
+          "xOffset": 20,
+          "vx": 5,
+          "life": 70,
+          "both": true,
+          "waveDmg": 12,
+          "waveKb": 6
+        },
+        {
+          "id": "bellTears",
+          "label": "钟泪波",
+          "veil": 2,
+          "weight": 2,
+          "wind": 36,
+          "act": 8,
+          "rec": 22,
+          "range": 640,
+          "kind": "wave",
+          "xOffset": 30,
+          "vx": 7.2,
+          "life": 80,
+          "waveDmg": 10,
+          "waveKb": 5
+        }
       ]
     },
     "weapons": {
       "blade": {
+        "label": "快刀",
         "reach": 96,
         "len": 56,
         "wid": 3,
@@ -432,6 +1132,7 @@
         ]
       },
       "great": {
+        "label": "重剑",
         "reach": 122,
         "len": 80,
         "wid": 9,
@@ -470,6 +1171,7 @@
         ]
       },
       "spear": {
+        "label": "长枪",
         "reach": 158,
         "len": 104,
         "wid": 2.6,
@@ -511,6 +1213,183 @@
         "charge": [
           22,
           42
+        ]
+      },
+      "chain": {
+        "label": "链刃",
+        "reach": 150,
+        "len": 72,
+        "wid": 2.4,
+        "rest": -0.5,
+        "arc": [
+          -1.9,
+          1.1
+        ],
+        "thrust": 0,
+        "kick": 0,
+        "lunge": 110,
+        "cmul": 1.6,
+        "sweep": true,
+        "chain": [
+          [
+            7,
+            4,
+            10,
+            7
+          ],
+          [
+            7,
+            4,
+            10,
+            8
+          ],
+          [
+            9,
+            5,
+            13,
+            11
+          ]
+        ],
+        "heavy": [
+          14,
+          6,
+          18,
+          14
+        ],
+        "charge": [
+          26,
+          40
+        ]
+      },
+      "fists": {
+        "label": "拳套",
+        "reach": 64,
+        "len": 24,
+        "wid": 4,
+        "rest": -0.9,
+        "arc": [
+          -1.2,
+          0.6
+        ],
+        "thrust": 0,
+        "kick": 0,
+        "lunge": 150,
+        "cmul": 1.5,
+        "calm": 2,
+        "chain": [
+          [
+            4,
+            3,
+            6,
+            5
+          ],
+          [
+            4,
+            3,
+            6,
+            5
+          ],
+          [
+            5,
+            3,
+            7,
+            6
+          ],
+          [
+            6,
+            3,
+            8,
+            7
+          ]
+        ],
+        "heavy": [
+          9,
+          4,
+          12,
+          10
+        ],
+        "charge": [
+          16,
+          28
+        ]
+      }
+    },
+    "guns": {
+      "pistol": {
+        "label": "短铳 · 忏悔者",
+        "reach": 230,
+        "damage": 3,
+        "cost": 1,
+        "parryCost": 1,
+        "parryWindow": 1,
+        "band": 50,
+        "knock": 0,
+        "shot": [
+          4,
+          1,
+          10
+        ],
+        "parry": [
+          3,
+          3,
+          12
+        ]
+      },
+      "scatter": {
+        "label": "散炮 · 鲸腹",
+        "reach": 180,
+        "damage": 4,
+        "cost": 2,
+        "parryCost": 2,
+        "parryWindow": 1.35,
+        "band": 86,
+        "knock": 10,
+        "pellets": 5,
+        "spread": [
+          -40,
+          -20,
+          0,
+          20,
+          40
+        ],
+        "falloff": 0.5,
+        "shot": [
+          6,
+          1,
+          14
+        ],
+        "parry": [
+          5,
+          3,
+          14
+        ]
+      },
+      "rifle": {
+        "label": "长瞳",
+        "reach": 420,
+        "damage": 9,
+        "cost": 1,
+        "parryCost": 1,
+        "parryWindow": 0.8,
+        "band": 56,
+        "knock": 2,
+        "charge": [
+          18,
+          34
+        ],
+        "near": 90,
+        "nearMul": 0.4,
+        "mark": 120,
+        "markMul": 1.25,
+        "shot": [
+          10,
+          1,
+          16
+        ],
+        "parry": [
+          4,
+          3,
+          12
         ]
       }
     }
