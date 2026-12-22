@@ -1,0 +1,16 @@
+/* 钟楼试炼：在 nocturne.css 之上补三选一卡片、最佳纪录与各状态的显隐 */
+#panel{display:grid;justify-items:center;gap:.8cqw;max-width:76%}
+.intro #panel{justify-items:start;max-width:none}
+#record{font:1.1cqw system-ui;color:#8dc4b9;letter-spacing:.12em;margin-top:.4cqw}
+.intro #record,.intro #cards{display:none}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;width:42cqw;margin:1cqw 0 .6cqw}
+.card{position:relative;display:grid;gap:.55cqw;padding:1.3cqw 1.1cqw 1.1cqw;text-align:left;background:linear-gradient(160deg,#101a2ae6,#070d17f2);border:1px solid #8f815e73;clip-path:polygon(0 0,calc(100% - 1cqw) 0,100% 1cqw,100% 100%,1cqw 100%,0 calc(100% - 1cqw));transition:border-color .15s,transform .15s}
+.card kbd{position:absolute;top:.8cqw;right:.8cqw}
+.card b{font:600 1.5cqw var(--serif);color:var(--paper);letter-spacing:.14em}
+.card span{font:1.05cqw/1.6 var(--serif);color:#cfdcdc}
+.card small{font:1cqw system-ui;color:#95a3ad;letter-spacing:.08em}
+.card:hover,.card.on{border-color:var(--gold);transform:translateY(-2px)}
+.card.on:before{content:"";position:absolute;left:-1.1cqw;top:50%;width:.5cqw;height:.5cqw;background:var(--gold);transform:translateY(-50%) rotate(45deg)}
+.offer #play,.paused #cards,.dead #cards{display:none}
+.paused #note,.dead #note{margin-bottom:2.6cqw}
+.dead #note{color:#ffd9d4}
