@@ -59,4 +59,4 @@ pkill -f "http.server 8765"; rm -rf /tmp/veil-profile-*
 ## 推送记录
 
 - 2026-12-22 11:11 代理 127.0.0.1:1082 第 5 次重试成功，044fde8…16f14c2 到 `origin/main`。
-- 2026-12-22（本轮）393d15c 3669382 0b9627c b7f2f03 be193d3 38112f2 + 本文档提交：待推送，结果见下。
+- 2026-12-22（本轮）393d15c 3669382 0b9627c b7f2f03 be193d3 38112f2 98c8913：默认 HTTP/2 经代理 5 次失败（curl 16 / 408），改 `-c http.version=HTTP/1.1` 后第 1 次成功，`3decc30..98c8913 main -> main`。此后推送命令：`git -c http.proxy=http://127.0.0.1:1082 -c http.version=HTTP/1.1 push origin main`。
