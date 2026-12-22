@@ -10,7 +10,7 @@
 | 钟楼试炼 `trials.html`：无尽波次、三选一强化、计分连击、最佳纪录 | ✅ | f829aa3 | 修复 `choose()` 返回值；`trial-view.mjs` / `trial-ui.mjs`；`tests/trials*.test.mjs` |
 | 猎人手札 `fieldbook.html`：进度模拟器、路线图、层高、敌人动作研究 | ✅ | 04a003e | 修 4 处运行时错误；跳跃剖面改为与 `stepMotion` 同序积分；录制支持疯狂阶段；`tests/fieldbook.test.mjs` 19 项 |
 | 存档 / 配装 / 门图检查（前任代理遗留） | ✅ | 044fde8 | `save.mjs` `wardrobe.mjs` `tools/check-adventure.mjs` |
-| 推送远端 | 🚫 | — | 70d72e6 f829aa3 04a003e 共 3 个提交待推送；代理 127.0.0.1:1082 返回 503，直连 TLS 失败；后台每分钟重试，不改 git 配置、不 force push |
+| 推送远端 | ✅ | 16f14c2 | 2026-12-22 11:11 经代理 127.0.0.1:1082 重试成功，044fde8…16f14c2 已全部在 `origin/main`；后续推送继续用 `git -c http.proxy=http://127.0.0.1:1082 push origin main`，不改 git 配置、不 force push |
 
 ## P1 框架（当前阶段）
 
