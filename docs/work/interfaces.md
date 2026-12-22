@@ -81,7 +81,7 @@ moves.mjs ──┬──► ai.mjs ──► game.mjs ◄── enemy.mjs / wea
 
 - **战斗数据驱动**（3669382）：招式与武器表在 `c.moves`，`moves.mjs` 的 `KINDS` 是全部行为种类；新敌人 / 新武器 = 在 `demo-v1.json` 的 `moves` 块加条目并同步 `data/moves.json`（`check-v1` 会校验三处一致）。新行为种类才改 `moves.mjs`。AI 框架（选招权重 / 距离条件 / 连招链）应作为表的新字段加在每条招式上，`enemy.updateEnemy` 只读表。
 - **动画框架**（b7f2f03）：新片段用 `defineClip` 定义后加进 `heroClips()`，`CLIP_NAMES` 顺序即预览页清单；敌人骨骼片段同样走 `sample`，不要在 `poses.mjs` 里写字面量姿势。新图集帧在 `art.mjs` 的 frames 表登记后 `frameIds/frameRect` 自动可用。
-- **关卡格式 + 编辑器**（0b9627c）：新房间先在 `room-format.DEFAULT_ROOMS` 加条目，再用 `editor.html` 导出覆盖 `data/rooms.json`（两者必须逐字节一致）。`route.mjs` 不再接受手写字面量。
+- **关卡格式 + 编辑器**（0b9627c）：新房间先在 `room-format.DEFAULT_ROOMS` 加条目，再用 `editor.html` 导出覆盖 `data/rooms.json`（两者必须逐字节一致）。`route.mjs` 不再接受手写字面量。P2 起 Boss 房的 `ward`（魂灯庇护表）在编辑器里是多选（`wardEditor()`，42567ae），选项按同区域带 `shrine` 的房间推导，与 `validateRooms` 判据一致。
 - **装备 / 经济**（393d15c + be193d3）：新物品只加 `data/items.json`；`validateItems` 的上限在 `LIMITS`（18 槽 / 60 物品 / 6 预设 / 每槽 3 件），超过要连 `LIMITS` 和测试一起改，不能静默放宽。
 - 新页面必须在根目录（`check-adventure` 自动扫描 `*.html`），本地引用文件都会被检查；页面启动时 `fetch` 的数据表要像 `items.json` 那样在 `check-adventure` 里显式校验。
 

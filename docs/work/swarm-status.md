@@ -1,4 +1,4 @@
-# 多代理状态（主代理维护，最后更新 2026-12-22，P2 已合并）
+# 多代理状态（主代理维护，最后更新 2026-12-22，本轮已收尾、暂停迭代）
 
 规则：每个代理独占一组文件；**禁止两个代理同时编辑同一个文件**；需要别人文件里的改动，写进本文「接口请求」，由主代理在合并时处理。代理只 `git add` 自己的文件，不 push；主代理合并验收后统一推送。
 
@@ -6,8 +6,8 @@
 
 | 代理 | 任务 | 独占文件（可写） | 只读依赖 | 状态 | 报告要点 |
 |---|---|---|---|---|---|
-| 主代理 | 合并、验收、文档、提交推送；持续迭代 | `docs/work/*`、`README.md`、各页面 html 导航、`tests/*` 合并修正 | 全部 | 🔄 | 见 acceptance.md |
-| （空缺）| 商店 NPC 盲眼修女 / 试炼页接装备表 / 图鉴页扩展 | 待分配，见 backlog.md P2 剩余 | | | ⏳ | |
+| 主代理 | 合并、验收、文档、提交推送 | `docs/work/*`、`README.md`、各页面 html 导航、`tests/*` 合并修正 | 全部 | ✅ 本轮收尾（用户指示暂停迭代） | 见 acceptance.md |
+| （空缺）| 代理 G 手札图鉴 15 条 / 代理 I 试炼页接装备表（本轮因 API 用量上限中断，无落盘改动） | 文件范围：G = `fieldbook.mjs` `field-data.mjs` `fieldbook.html` `tests/fieldbook.test.mjs`；I = `trials.mjs` `trial-ui.mjs` `trial-view.mjs` `trials.html` `tests/trials*.test.mjs` | 只读：`ai.mjs` `items.mjs` `main.mjs` | ⏳ 待重派 | 要求：数据驱动（列表 = `Object.keys(c.bestiary.foes)`）、启动走 `applyItems` + `validateBestiary`、浏览器检查 |
 
 ## 已完成（P1，2026-12-22）
 
@@ -27,6 +27,11 @@
 | 代理 E | 8 把武器（5 近战 + 3 枪）/ 15 条图鉴（12 敌人 + 3 Boss）/ `ai.mjs` 决策框架（选招权重、距离条件、连招链、破部位、二阶段） | 6a74122 | 单独检出可过全部测试（219 项、8 房）；`validateBestiary` 接入 check-v1 / check-adventure；`tests/ai.test.mjs` |
 | 代理 F | 24 间房（教堂 / 墓窖 / 钟楼 / 书阁四区）+ 三条捷径开关 + 每房背景 / 场景 / 配乐表 + Tab 探索地图 + 魂灯庇护 | 152657d | 单独检出可过全部测试（222 项）；2396 个门状态无死区；编辑器导出与 `rooms.json` 逐字节一致；`tests/rooms.test.mjs` |
 | 主代理 | 合并修正：魂灯庇护改按 Boss 房 `ward` 表判定（原写死 3 盏）、`terrain.mjs` 蜡烛 / 魂灯表补到 24 房、HUD 魂灯槽按 `wardOf` 画、目标文案移到右下避开装备栏、`save.mjs` 保留捷径开关、编辑器标签文字修复（P1 起 `el()` 把 text 当属性）、图鉴叙事与 `rooms.json` 同步、掉落按图鉴 tier 归档、README | 1accbe4 | 223 全过；浏览器 21 + 14 项通过 |
+| 代理 J → 主代理收尾 | 编辑器 Boss 房「魂灯庇护」多选（选项 = 同区域魂灯房，坏数据照列可修，清空保留 `ward: []` 让校验报错）+ `editor.css` 列表样式 | 42567ae | `wardEditor()` 由代理 J 落盘、主代理补样式并提交；**浏览器检查「未跑」**（脚本 `/tmp/editor-ward-check.mjs` 已写好）；223 测试 + check-adventure 通过 |
+
+## 本轮中断记录（2026-12-22）
+
+三个并行代理 G / I / J 启动约 5 分钟后全部因 API 5 小时用量上限（429，14:37 重置）终止：代理死前可能已落盘部分编辑——J 的 `editor.mjs` +33 行完整，由主代理核对后收尾；G / I 没有任何落盘改动。遗留的 headless Chrome（profile 9827）与 `/tmp/veil-profile-*` 已清理。教训：代理失败后先 `git status` 核对半成品，再决定续做或还原。
 
 ## 接口请求（等主代理处理）
 

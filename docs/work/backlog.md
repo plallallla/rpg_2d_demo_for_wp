@@ -1,4 +1,4 @@
-# 开发积压（主代理维护，最后更新 2026-12-22，P2 E / F 已合并）
+# 开发积压（主代理维护，最后更新 2026-12-22，本轮收尾、暂停迭代）
 
 状态：✅ 已完成并提交 · 🔄 进行中 · ⏳ 待开始 · 🚫 阻塞
 
@@ -31,18 +31,19 @@
 | E · 8 把武器（快刀 / 重剑 / 长枪 / 链刃 / 拳套 + 短铳 / 散炮 / 长瞳）/ 15 条图鉴（12 敌人 + 3 Boss，含精英变体）/ AI 框架 | ✅ | 6a74122 | `data/bestiary.json` + `ai.mjs`（`decide` 先强制规则再加权抽签，随机只走 `e.rng`）；`enemy.mjs` 只剩状态机；12 种招式行为；`check-v1` 校验图鉴与内置缺省 deepEqual |
 | F · 24 个房间（教堂 / 墓窖 / 钟楼 / 书阁）+ 三条捷径 + 每房背景 / 场景 / 配乐 + 探索地图 | ✅ | 152657d | `DEFAULT_ROOMS` 与 `rooms.json` deepEqual；2396 个可达门状态无死区；编辑器可列 24 房、新建第 25 房仍合法；Tab 地图 24 节点 |
 | 合并修正：魂灯庇护数据化、24 房蜡烛 / 魂灯、HUD 布局、存档捷径开关、编辑器标签修复、图鉴叙事同步、掉落 tier 归档、README | ✅ | 1accbe4 | 见 acceptance.md；223 测试全过，浏览器 21 + 14 项通过 |
+| 编辑器 Boss 房「魂灯庇护」(ward) 多选 | ✅ | 42567ae | 选项 = 同区域魂灯房；坏数据照列可修；清空保留 `ward: []` 让校验报错。**浏览器检查「未跑」**（`/tmp/editor-ward-check.mjs` 已写好，下次先跑） |
 
 ## P2 剩余 / 新发现（按优先级）
 
 | 项 | 状态 | 负责人 / 文件 | 说明 |
 |---|---|---|---|
-| 图鉴页与手札只列 4 种敌人 | ⏳ | `fieldbook.mjs` `FOES`（写死 `hound guard seer boss`）、`field-data.mjs` | 扩到 15 条图鉴（`c.bestiary` 顺序），卡片 / 招式表 / 录制按图鉴取；需要看 15 张卡片的手札布局 |
+| 图鉴页与手札只列 4 种敌人 | ⏳ 代理 G 因 API 限额中断，无落盘改动，待重派 | `fieldbook.mjs` `FOES`（写死 `hound guard seer boss`）、`field-data.mjs`、`fieldbook.html`、`tests/fieldbook.test.mjs` | 扩到 15 条图鉴（`c.bestiary` 顺序），卡片 / 招式表 / 录制按图鉴取；需要看 15 张卡片的手札布局 |
 | 商店 NPC 盲眼修女（余烬消耗点） | ⏳ | 待分配 | `items.shopStock / buy` 已就位；需要 NPC 绘制、交互 F、面板；弹药 / 镇定剂 / 防具作为消耗点；放在存档房（1 3 4 9 10 13 15 18 22）之一 |
-| 试炼页接装备表（`applyItems`）与可选经济 | ⏳ | 主代理 | `trials.html` 目前用原始 `demo-v1.json` 的 build 表；接 `items.json` 后与冒险一致 |
+| 试炼页接装备表（`applyItems`）与可选经济 | ⏳ 代理 I 因 API 限额中断，无落盘改动，待重派 | `trial-ui.mjs:133` 启动、`trials.mjs`、`trial-view.mjs`、`trials.html`、`tests/trials*.test.mjs` | `trials.html` 目前用原始 `demo-v1.json` 的 build 表；接 `items.json` + `bestiary.json` 后与冒险一致（照 `main.mjs:235-239`），开始界面加配装下拉 |
 | 11 种新敌人 + 3 Boss 二阶段的图集帧 | ⏳ | 用户（美术）/ `art.mjs` 裁切表 | 目前全部是 `enemy.mjs` 矢量绘制，接口 `drawEnemy(ctx,w,art)` 不变 |
 | 三把枪的受击反馈配色 | ⏳ | `feedback.mjs` | 目前只按三类近战配色，枪械命中 / 枪反沿用短铳配色 |
 | `break`（破部位）事件没有专属音效 | ⏳ | `main.mjs` 事件 → `soundbank.play` | `forge-echo.py` 生成一个新 id 即可 |
-| 先知（seer）弹丸固定向右飞 | ⏳ | `enemy.mjs` / `moves.mjs` `shot` | 按面向翻转发射方向；`tests/moves.test.mjs` 基线需重录并说明 |
+| 先知（seer）/ 骑士回声刃弹丸固定向右飞 | ⏳ 根因已定位 | `data/demo-v1.json` moves 块 / `data/moves.json` / `moves.mjs` `DEFAULT_TABLE` 三处 | `moves.mjs:188` `aimDir = m.aim ? e.dir*m.dir : m.dir`；原 4 种敌人的 gaze / twin / trinity / echoBlades 没标 `aim:true`（E 的新敌人都有）。修法：三处加 `aim:true`，`tests/ai.test.mjs` BASELINE 用 `drive/digest` 重录，只允许 seer / boss 行变化、hound / guard 行逐字不变 |
 | 歌者 / 凝视者 / 影裔没有放进任何房间 | ⏳ | `rooms.json` + `room-format.mjs` | 15 条图鉴里 3 条只能在试炼 / 手札见到；放进书阁 / 墓窖支线房 |
 | 编辑器没有 `ward` 字段 | ⏳ | `editor.mjs` | 新建 Boss 房时无法在编辑器里配魂灯表，只能改 `DEFAULT_ROOMS`；加多选列表 |
 | 书阁存档房 22 的魂灯无 Boss 可庇护 | ⏳ | 设计 | 书阁没有 Boss 房；`wardOf(22)` 为空，HUD 不显示槽位；可选：加第 4 个 Boss 或把 22 当纯存档房 |
